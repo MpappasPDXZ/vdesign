@@ -7,6 +7,7 @@ import {
   Maximize2,
   Ruler,
   Camera,
+  Download,
   Layers,
   X,
   ArrowDownToLine
@@ -30,12 +31,23 @@ interface TopNavBarProps {
   onMeasureToggle?: () => void
   /** Copy chrome-free viewport screenshot (header/footer) to clipboard */
   onCopyScreenshot?: () => void
+  /** Download the same framed screenshot (header/footer) as a PNG file */
+  onDownloadScreenshot?: () => void
   /** Blueprint: green landscaping / movable footprints */
   landscapingVisible?: boolean
   onLandscapingVisibleChange?: (visible: boolean) => void
   /** 3D: show/hide tree meshes */
   treesVisible?: boolean
   onTreesVisibleChange?: (visible: boolean) => void
+  /** 3D: show/hide door leaves (windows stay) */
+  doorsVisible?: boolean
+  onDoorsVisibleChange?: (visible: boolean) => void
+  strengthEquipmentVisible?: boolean
+  onStrengthEquipmentVisibleChange?: (visible: boolean) => void
+  cardioEquipmentVisible?: boolean
+  onCardioEquipmentVisibleChange?: (visible: boolean) => void
+  vehiclesVisible?: boolean
+  onVehiclesVisibleChange?: (visible: boolean) => void
   /** 3D: walls at 10% height (cabinets stay full) */
   shortWalls?: boolean
   onShortWallsChange?: (on: boolean) => void
@@ -63,10 +75,19 @@ export function TopNavBar({
   measureActive = false,
   onMeasureToggle,
   onCopyScreenshot,
+  onDownloadScreenshot,
   landscapingVisible = true,
   onLandscapingVisibleChange,
   treesVisible = true,
   onTreesVisibleChange,
+  doorsVisible = true,
+  onDoorsVisibleChange,
+  strengthEquipmentVisible = true,
+  onStrengthEquipmentVisibleChange,
+  cardioEquipmentVisible = true,
+  onCardioEquipmentVisibleChange,
+  vehiclesVisible = true,
+  onVehiclesVisibleChange,
   shortWalls = false,
   onShortWallsChange,
   areaNames = [],
@@ -80,7 +101,9 @@ export function TopNavBar({
   if (!showViewToggle) return null
 
   const showZoom = !!(onZoomIn || onZoomOut || onFitView)
-  const showMeasure = viewMode === '3d' && !!onMeasureToggle
+  const showMeasure = !!onMeasureToggle
+  const measureHint =
+    viewMode === '3d' ? 'Measure — click two points' : 'Measure — click an item (Shift-click to add more)'
   const showShortWallsToggle = viewMode === '3d' && typeof onShortWallsChange === 'function'
   const showScreenshot = !!onCopyScreenshot
   const showBlueprintPanel =
@@ -88,8 +111,11 @@ export function TopNavBar({
   const show3dPanel =
     viewMode === '3d' &&
     (typeof onTreesVisibleChange === 'function' ||
-      typeof onHiddenAreasChange === 'function' ||
-      typeof onShortWallsChange === 'function')
+      typeof onDoorsVisibleChange === 'function' ||
+      typeof onStrengthEquipmentVisibleChange === 'function' ||
+      typeof onCardioEquipmentVisibleChange === 'function' ||
+      typeof onVehiclesVisibleChange === 'function' ||
+      typeof onHiddenAreasChange === 'function')
   const hiddenSet = new Set(hiddenAreas)
   const sortedAreas = [...areaNames].sort((a, b) =>
     a.localeCompare(b, undefined, { sensitivity: 'base' })
@@ -194,7 +220,7 @@ export function TopNavBar({
                       onClick={onMeasureToggle}
                       aria-pressed={measureActive}
                       aria-label="Measure"
-                      title="Measure — click two points"
+                      title={measureHint}
                       className={cn(
                         'rounded-full flex items-center justify-center transition-colors',
                         isMobile ? 'h-7 w-7' : 'h-8 w-8',
@@ -207,7 +233,7 @@ export function TopNavBar({
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">
-                    {measureActive ? 'Exit measure' : 'Measure — click two points'}
+                    {measureActive ? 'Exit measure' : measureHint}
                   </TooltipContent>
                 </Tooltip>
               </>
@@ -268,6 +294,28 @@ export function TopNavBar({
                     Copy screenshot (clean view + header/footer)
                   </TooltipContent>
                 </Tooltip>
+                {onDownloadScreenshot && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={onDownloadScreenshot}
+                        aria-label="Download image"
+                        title="Download image — PNG with header and footer"
+                        className={cn(
+                          'rounded-full flex items-center justify-center transition-colors',
+                          isMobile ? 'h-7 w-7' : 'h-8 w-8',
+                          'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        <Download className="h-4 w-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      Download image (PNG with header/footer)
+                    </TooltipContent>
+                  </Tooltip>
+                )}
               </>
             )}
           </div>
@@ -330,23 +378,9 @@ export function TopNavBar({
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
-            {typeof onShortWallsChange === 'function' && (
-              <label
-                className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
-                title="Walls and doors at 10% height from the floor — cabinets and appliances stay full size"
-              >
-                <input
-                  type="checkbox"
-                  className="h-3.5 w-3.5 accent-zinc-800"
-                  checked={shortWalls}
-                  onChange={(e) => onShortWallsChange(e.target.checked)}
-                />
-                Short walls (10%)
-              </label>
-            )}
             {typeof onTreesVisibleChange === 'function' && (
               <label
-                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
                 title="Pine, palm, cypress, and other trees"
               >
                 <input
@@ -356,6 +390,62 @@ export function TopNavBar({
                   onChange={(e) => onTreesVisibleChange(e.target.checked)}
                 />
                 Trees
+              </label>
+            )}
+            {typeof onDoorsVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Door leaves. Windows stay."
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={doorsVisible}
+                  onChange={(e) => onDoorsVisibleChange(e.target.checked)}
+                />
+                Doors
+              </label>
+            )}
+            {typeof onStrengthEquipmentVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Dumbbell rack, Flash F90 smith, and gym TV over the rack (north wall)"
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={strengthEquipmentVisible}
+                  onChange={(e) => onStrengthEquipmentVisibleChange(e.target.checked)}
+                />
+                Smith, DB rack & gym TV
+              </label>
+            )}
+            {typeof onCardioEquipmentVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Peloton tread and NordicTrack bike"
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={cardioEquipmentVisible}
+                  onChange={(e) => onCardioEquipmentVisibleChange(e.target.checked)}
+                />
+                Peloton & NordicTrack
+              </label>
+            )}
+            {typeof onVehiclesVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Escalade, F-150, and Jeep only. Hides the vehicles so the garage is clear."
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={vehiclesVisible}
+                  onChange={(e) => onVehiclesVisibleChange(e.target.checked)}
+                />
+                Vehicles
               </label>
             )}
             {typeof onHiddenAreasChange === 'function' && sortedAreas.length > 0 && (

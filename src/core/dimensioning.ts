@@ -41,6 +41,11 @@ export class Dimensioning {
     }
   }
 
+  /** Ruler readout: decimal inches with a " mark, e.g. 35.34". Always inches. */
+  public static cmToInchLabel(cm: number): string {
+    return `${(cm / 2.54).toFixed(2)}"`
+  }
+
   /**
    * Parse a typed length into centimeters.
    * Accepts: 26', 26'4", 26'-4", 26 ft, 4", 800cm, 8m, 8000mm, bare numbers

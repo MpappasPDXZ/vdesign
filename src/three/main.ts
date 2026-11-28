@@ -67,6 +67,14 @@ export class Main {
 
   /** 3D layer: show/hide tree meshes (pine, palm, cypress, …). */
   private treesVisible = true
+  /** Door leaves (not windows). Off hides them the same way Trees hides trees. */
+  private doorsVisible = true
+  /** North gym wall: DB/KB dumbbell rack, Flash F90 smith, Gym TV over the rack. */
+  private strengthEquipmentVisible = true
+  /** Cardio: Peloton tread + NordicTrack bike. */
+  private cardioEquipmentVisible = true
+  /** Vehicles only (Escalade, F-150, Jeep). Other garage items stay visible. */
+  private vehiclesVisible = true
 
   /** Session: area names currently turned off in the layers panel. */
   private hiddenAreaNames = new Set<string>()
@@ -506,6 +514,46 @@ export class Main {
     return this.treesVisible
   }
 
+  /** Toggle door leaves in the 3D scene. Windows stay. */
+  public setDoorsVisible(show: boolean): void {
+    this.doorsVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getDoorsVisible(): boolean {
+    return this.doorsVisible
+  }
+
+  /** Toggle smith, dumbbell rack, and gym TV in the 3D scene. */
+  public setStrengthEquipmentVisible(show: boolean): void {
+    this.strengthEquipmentVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getStrengthEquipmentVisible(): boolean {
+    return this.strengthEquipmentVisible
+  }
+
+  /** Toggle Peloton + NordicTrack in the 3D scene. */
+  public setCardioEquipmentVisible(show: boolean): void {
+    this.cardioEquipmentVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getCardioEquipmentVisible(): boolean {
+    return this.cardioEquipmentVisible
+  }
+
+  /** Toggle vehicle meshes only (Escalade, F-150, Jeep) in the 3D scene. */
+  public setVehiclesVisible(show: boolean): void {
+    this.vehiclesVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getVehiclesVisible(): boolean {
+    return this.vehiclesVisible
+  }
+
   /**
    * Short walls (10% height) — layout stubs stay; cabinets/appliances stay full size.
    * Door leaves (pantry pocket, swing, etc.) shrink with the walls.
@@ -530,6 +578,8 @@ export class Main {
     if (kind === 'stairs') return false
     if (kind === 'door') return true
     const name = item.metadata?.itemName || ''
+    // Basement door leaves are named "<Room> entrance" (no "door", no entranceKind after plan load).
+    if (/\bentrance\b/i.test(name) && !/stair/i.test(name)) return true
     if (!/door/i.test(name)) return false
     // Procedural cabinets/appliances sometimes say “door” in notes — names do not.
     if (
@@ -540,6 +590,15 @@ export class Main {
       return false
     }
     return true
+  }
+
+  /** Door leaves the Layers panel can hide. Windows stay (they read as openings). */
+  private static isHideableDoorItem(item: Item): boolean {
+    const name = item.metadata?.itemName || ''
+    if (/\bwindow\b/i.test(name)) return false
+    if (Main.isDoorLeafItem(item)) return true
+    // Overhead garage doors don't say "door" in the name.
+    return /\bOHD\b/i.test(name)
   }
 
   private applyShortWallsToDoors(on: boolean): void {
@@ -595,7 +654,18 @@ export class Main {
       const name = areaNameAt(item.position.x, item.position.z, areas, rooms)
       const areaOn = !name || !hidden.has(name)
       const isTree = Main.isTreeItemName(item.metadata?.itemName || '')
-      item.visible = areaOn && (!isTree || this.treesVisible)
+      const isDoor = Main.isHideableDoorItem(item)
+      const itemName = item.metadata?.itemName || ''
+      const isStrength = Main.isStrengthEquipmentItemName(itemName)
+      const isCardio = Main.isCardioEquipmentItemName(itemName)
+      const isVehicle = Main.isVehicleItemName(itemName)
+      item.visible =
+        areaOn &&
+        (!isTree || this.treesVisible) &&
+        (!isDoor || this.doorsVisible) &&
+        (!isStrength || this.strengthEquipmentVisible) &&
+        (!isCardio || this.cardioEquipmentVisible) &&
+        (!isVehicle || this.vehiclesVisible)
     }
 
     // Late-loaded doors pick up short-walls scale
@@ -617,6 +687,19 @@ export class Main {
 
   private static isTreeItemName(name: string): boolean {
     return /\b(pine|palm|cypress|oak|maple|tree)\b/i.test(name)
+  }
+
+  private static isStrengthEquipmentItemName(name: string): boolean {
+    return /\b(DB\/KB Rack|Flash F90)\b|Gym TV.{1,3}over DB rack/i.test(name)
+  }
+
+  private static isCardioEquipmentItemName(name: string): boolean {
+    return /\b(Peloton Tread|NordicTrack X24)\b/i.test(name)
+  }
+
+  /** Full vehicle names only, so "Escalade bay — …" fixtures stay visible. */
+  private static isVehicleItemName(name: string): boolean {
+    return /\b(Cadillac Escalade|Ford F-150|Jeep Wrangler)\b/i.test(name)
   }
 
   public setViewMode(mode: '2d' | '3d'): void {

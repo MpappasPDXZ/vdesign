@@ -1,0 +1,74 @@
+---
+description: How to add plan items (item_type, names, procedural boxes, wall placement) without creating wall arches or door leaves
+alwaysApply: true
+---
+
+# Adding items to a plan — required fields
+
+Every item added through `POST /api/plans` must follow this. Read it before writing any item.
+
+## 1. `item_type` decides whether the item attaches to a wall
+
+| `item_type` | Meaning | Use for |
+|---|---|---|
+| **8** | Free-standing floor item | **Everything that is furniture or equipment**: cabinets, shelves, racks, bins, tables, vehicles, appliances, boxes, the Rubbermaid units, etc. **This is the default.** |
+| 7 | In-wall floor item (door / window / opening) | **Only** real wall openings: doors, windows, garage doors, pass-throughs. The app snaps it to the nearest wall and draws a green **E** arch on the 2D plan. |
+| 3 | In-wall item | Openings in a wall (rare; same arch behaviour). |
+| 1, 2, 9, 10 | Other wall / corner types | Do not use for new items unless the user asks for that exact type. |
+
+**Mistake to avoid:** using `item_type: 7` for furniture. Every such item is attached to a wall, so the 2D plan fills with green arches. This happened on 2026-11-28 with the garage racks, cabinets, and Rubbermaid units (all 20 were converted to type 8 afterwards).
+
+## 2. Names decide whether the app treats an item as a door
+
+Door-leaf and door-visibility logic in `src/three/main.ts` matches item names. Do not put these words in a furniture name:
+
+- `door` (unless it truly is a door), `entrance`, `stair`
+- `window` (excluded from door logic, but it still reads as an opening)
+- `OHD` (overhead garage door)
+
+Name furniture by what it is: `Rubbermaid FastTrack 48in unit`, `Husky 10-tote rack`, `Craftsman 10-drawer base`. Prefix a group so it can be found and bulk-edited: `Garage layout — …`, `Escalade bay — …`.
+
+Layer toggles also match names. Current layers:
+- Trees: `pine|palm|cypress|oak|maple|tree`
+- Doors: door-leaf logic above
+- Smith / DB rack / gym TV: `DB/KB Rack`, `Flash F90`, `Gym TV … over DB rack`
+- Peloton / NordicTrack: `Peloton Tread`, `NordicTrack X24`
+
+If you add an item whose name should be hidden by a layer, reuse the exact words above. If it should not be hidden, avoid those words.
+
+## 3. Procedural geometry rules
+
+- Use `procedural:box:W:H:D:HEX` for simple furniture. Width `W` is along local X; depth `D` is along local Z.
+- Use one mesh per piece. **Never** one mesh per picket, per shelf, or per bin side (see `reload-latency.mdc`).
+- Use `procedural:wireshelf:W:H:D:FRAME:WIRE` for wire / steel shelving racks (Husky, Harbor Freight 72763). W is E–W and D is N–S at rotation 0.
+- Use `procedural:cabinet:W:H:D:HEX` for cabinets (depth ≤ 40 cm = wall cabinet, > 40 cm = base with toe kick).
+- Rotation to place a long piece along a N–S wall (west or east): `rotation = Math.PI/2`. Along an E–W wall (north or south): `rotation = 0`.
+- Rotation `0` faces +Z (south). Rotation `Math.PI` faces north. Rotation `-Math.PI/2` faces west, `Math.PI/2` faces east.
+- `ypos` is the **centre** of the mesh height, not the base. Bottom of a box = `ypos - H/2`.
+- `xpos` / `zpos` are the centre of the footprint. Plan y = world z.
+
+## 4. Coordinates and walls
+
+- Units are **centimetres**. 1 inch = 2.54 cm.
+- Resolve a wall before using it: `walls[N-1]` for badge `N`. Print corner coordinates first (see `wall-numbers.mdc`). Do not guess.
+- Place furniture against the **interior face** of a wall, not the centreline. Interior face = wall centreline ± `thickness/2`.
+- Check the footprint against existing items before saving. A quick overlap check on `xpos`, `zpos`, width, and depth is enough. Look for cars, fridges, cabinets, and door swings.
+
+## 5. Save procedure (every add)
+
+1. `GET /api/plans?latest=1&slug=2713-S-224th&level=<levelId>` → use `.project` and `.mtimeMs`.
+2. Remove any earlier copy of your own items by name prefix (makes reruns idempotent).
+3. Push new items with all fields: `item_name`, `item_type`, `model_url`, `xpos`, `ypos`, `zpos`, `rotation`, `scale_x/y/z: 1`, `fixed: false`, `resizable: true`, `description`.
+4. `POST /api/plans` with `{project, name:'2713-S-224th', levelId, baseMtimeMs: mtimeMs, merge: true}`. Confirm `ok: true`.
+5. Verify: `GET` again, count your items, and confirm `item_type` values. Confirm `entrances.length` and `walls.length` are unchanged.
+6. In the browser, click **Reload**, then **3D** (see `cursor-browser-refresh.mdc`). Check that new items are in the scene, and that no `wall.items` contain your new items.
+
+## 6. Checklist before saving
+
+- [ ] `item_type` is **8** for furniture and equipment (7 only for openings).
+- [ ] No `door`, `entrance`, `stair`, `window`, or `OHD` in names of furniture.
+- [ ] One mesh per piece, consolidated.
+- [ ] Rotation matches wall orientation.
+- [ ] `ypos` is the centre height.
+- [ ] Footprint is inside the interior faces and clear of existing items.
+- [ ] Merge save (`merge: true`), then verify.

@@ -175,6 +175,8 @@ export class Blueprint3d {
     if (this.isFramingFootprint(name)) return true
     // PH concrete pad is the foundation under enclosed + open bar — show on plan.
     if (/^ph concrete pad$/i.test(name.trim())) return true
+    // Peloton Tread is gym equipment, not a stair tread — keep it on the space plan.
+    if (/^peloton tread$/i.test(name.trim())) return true
     if (
       /\b(roof|cover|apron|deck floor|deck cover|concrete pad|pad slab|turf|gravel|sod|fence|joist|stringer|truss|tread|mulch|coping)\b/.test(
         n

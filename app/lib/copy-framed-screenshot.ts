@@ -59,6 +59,27 @@ export async function composeFramedScreenshot(
   return blob
 }
 
+/** Save framed screenshot (header + viewport + footer) as a PNG download. */
+export async function downloadFramedScreenshot(
+  sourceDataUrl: string,
+  meta: FramedScreenshotMeta,
+  filename: string
+): Promise<void> {
+  const blob = await composeFramedScreenshot(sourceDataUrl, meta)
+  const url = URL.createObjectURL(blob)
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename.endsWith('.png') ? filename : `${filename}.png`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    // Give the browser a tick to start the download before releasing the blob.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  }
+}
+
 /** Copy framed screenshot image to the system clipboard. */
 export async function copyFramedScreenshotToClipboard(
   sourceDataUrl: string,

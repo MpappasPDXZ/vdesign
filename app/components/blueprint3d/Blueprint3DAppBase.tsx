@@ -83,7 +83,7 @@ import type { Room } from '@blueprint3d/model/room'
 import { Blueprint3DModes, type Blueprint3DMode } from '@blueprint3d/config/modes'
 import { RoomType, roomTypeForLevel } from '@blueprint3d/types/room_types'
 import { isPlanView, type ViewMode } from '@/types/view-mode'
-import { copyFramedScreenshotToClipboard } from '@/lib/copy-framed-screenshot'
+import { copyFramedScreenshotToClipboard, downloadFramedScreenshot } from '@/lib/copy-framed-screenshot'
 import {
   floorPath,
   parseAppPath,
@@ -199,8 +199,13 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
   const [landscapingVisible, setLandscapingVisible] = useState(true)
   /** 3D: show/hide tree meshes */
   const [treesVisible, setTreesVisible] = useState(true)
+  /** 3D: show/hide door leaves (windows stay) */
+  const [doorsVisible, setDoorsVisible] = useState(true)
+  const [strengthEquipmentVisible, setStrengthEquipmentVisible] = useState(true)
+  const [cardioEquipmentVisible, setCardioEquipmentVisible] = useState(true)
+  const [vehiclesVisible, setVehiclesVisible] = useState(true)
   /** 3D: walls at 10% height (cabinets stay full) */
-  const [shortWalls, setShortWalls] = useState(false)
+  const [shortWalls, setShortWalls] = useState(true)
   /** 3D session: area names turned off in the layers panel */
   const [hiddenAreas, setHiddenAreas] = useState<string[]>([])
   const [measureActive, setMeasureActive] = useState(false)
@@ -754,10 +759,8 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       // Three.js only tracks 2d/3d camera; blueprint reuses the plan canvas.
       blueprint3dRef.current.three.setViewMode(mode === '3d' ? '3d' : '2d')
       blueprint3dRef.current.floorplanner?.setBlueprintMode(mode === 'blueprint')
-      if (mode !== '3d') {
-        blueprint3dRef.current.three.setMeasureMode(false)
-        setMeasureActive(false)
-      }
+      // Ruler stays on across views: 3D tape vs plan item→wall (see measure effect).
+      if (mode !== '3d') blueprint3dRef.current.three.setMeasureMode(false)
       setViewMode(mode)
       onViewModeChange?.(mode)
 
@@ -804,6 +807,22 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
   }, [treesVisible, viewMode])
 
   useEffect(() => {
+    blueprint3dRef.current?.three?.setDoorsVisible(doorsVisible)
+  }, [doorsVisible, viewMode])
+
+  useEffect(() => {
+    blueprint3dRef.current?.three?.setStrengthEquipmentVisible(strengthEquipmentVisible)
+  }, [strengthEquipmentVisible, viewMode])
+
+  useEffect(() => {
+    blueprint3dRef.current?.three?.setCardioEquipmentVisible(cardioEquipmentVisible)
+  }, [cardioEquipmentVisible, viewMode])
+
+  useEffect(() => {
+    blueprint3dRef.current?.three?.setVehiclesVisible(vehiclesVisible)
+  }, [vehiclesVisible, viewMode])
+
+  useEffect(() => {
     blueprint3dRef.current?.three?.setShortWalls(shortWalls)
   }, [shortWalls, viewMode])
 
@@ -830,14 +849,19 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       if (selectedItem) {
         blueprint3dRef.current?.three.getController().setSelectedObject(null)
       }
-      if (measureActive) {
-        setMeasureActive(false)
-        blueprint3dRef.current?.three.setMeasureMode(false)
-      }
+      if (measureActive) setMeasureActive(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selectedItem, measureActive])
+
+  // Ruler: 3D = two-point tape; 2D / Blueprint = click an item → distances to both wall ends.
+  useEffect(() => {
+    const b = blueprint3dRef.current
+    if (!b) return
+    b.three.setMeasureMode(measureActive && viewMode === '3d')
+    b.floorplanner?.setItemMeasureEnabled(measureActive && viewMode !== '3d')
+  }, [measureActive, viewMode])
 
   const handleDeleteItem = useCallback(() => {
     if (selectedItem) {
@@ -1235,10 +1259,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     setEditActive(on)
     const b = blueprint3dRef.current
     if (!b) return
-    if (on) {
-      b.three.setMeasureMode(false)
-      setMeasureActive(false)
-    }
+    if (on) setMeasureActive(false)
     b.floorplanner?.setEditEnabled(on)
     // 3D: fixtures + walls + floors pickable only while Edit is on (off → exitItemSelectMode).
     b.three.setItemSelectEnabled(on)
@@ -2257,56 +2278,91 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     return blueprint3dRef.current?.floorplanner?.pixelsPerCm
   }, [])
 
-  /** Chrome-free viewport → framed PNG on clipboard (no sidebar / top bar / logos). */
-  const handleCopyScreenshot = useCallback(async () => {
+  /** Chrome-free viewport PNG (3D canvas / plan canvas only — no sidebar, top bar, logos). */
+  const captureViewportDataUrl = useCallback((): string | null => {
     const bp = blueprint3dRef.current
-    if (!bp) {
+    if (!bp) return null
+    if (viewMode === '3d') {
+      const three = bp.three as { captureViewportPng?: () => string; dataUrl?: () => string }
+      return three.captureViewportPng?.() ?? three.dataUrl?.() ?? null
+    }
+    const fp = bp.floorplanner
+    const bakeScale = viewMode === 'blueprint'
+    if (bakeScale) {
+      fp?.setPaintScaleBarOnCanvas(true)
+      fp?.redraw()
+    }
+    try {
+      const canvas =
+        floorplannerCanvasRef.current ||
+        (document.getElementById('floorplanner-canvas') as HTMLCanvasElement | null)
+      return canvas ? canvas.toDataURL('image/png') : null
+    } finally {
+      if (bakeScale) {
+        fp?.setPaintScaleBarOnCanvas(false)
+        fp?.redraw()
+      }
+    }
+  }, [viewMode])
+
+  /** Header/footer text shared by Copy screenshot and Download image. */
+  const buildScreenshotMeta = useCallback(() => {
+    const title = homeName || currentBlueprint?.name || 'vdesign'
+    const level = activeLevelId ? ` · ${activeLevelId}` : ''
+    const viewLabel = viewMode === 'blueprint' ? 'Blueprint' : viewMode === '3d' ? '3D' : '2D'
+    const now = new Date()
+    const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19)
+    const slug = `${title}${activeLevelId ? `-${activeLevelId}` : ''}-${viewLabel}`
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+    return {
+      header: `${title}${level}`,
+      footer: `${viewLabel} · ${now.toLocaleString()}`,
+      filename: `${slug}-${stamp}.png`
+    }
+  }, [viewMode, homeName, currentBlueprint?.name, activeLevelId])
+
+  /** Chrome-free viewport → framed PNG on clipboard. */
+  const handleCopyScreenshot = useCallback(async () => {
+    if (!blueprint3dRef.current) {
       toast.error('Nothing to capture yet')
       return
     }
     try {
-      let dataUrl: string | null = null
-      if (viewMode === '3d') {
-        const three = bp.three as { captureViewportPng?: () => string; dataUrl?: () => string }
-        dataUrl = three.captureViewportPng?.() ?? three.dataUrl?.() ?? null
-      } else {
-        const fp = bp.floorplanner
-        const bakeScale = viewMode === 'blueprint'
-        if (bakeScale) {
-          fp?.setPaintScaleBarOnCanvas(true)
-          fp?.redraw()
-        }
-        try {
-          const canvas =
-            floorplannerCanvasRef.current ||
-            (document.getElementById('floorplanner-canvas') as HTMLCanvasElement | null)
-          if (canvas) dataUrl = canvas.toDataURL('image/png')
-        } finally {
-          if (bakeScale) {
-            fp?.setPaintScaleBarOnCanvas(false)
-            fp?.redraw()
-          }
-        }
-      }
+      const dataUrl = captureViewportDataUrl()
       if (!dataUrl) {
         toast.error('Could not capture viewport')
         return
       }
-      const title =
-        homeName || currentBlueprint?.name || 'vdesign'
-      const level = activeLevelId ? ` · ${activeLevelId}` : ''
-      const viewLabel =
-        viewMode === 'blueprint' ? 'Blueprint' : viewMode === '3d' ? '3D' : '2D'
-      await copyFramedScreenshotToClipboard(dataUrl, {
-        header: `${title}${level}`,
-        footer: `${viewLabel} · ${new Date().toLocaleString()}`
-      })
+      const { header, footer } = buildScreenshotMeta()
+      await copyFramedScreenshotToClipboard(dataUrl, { header, footer })
       toast.success('Screenshot copied')
     } catch (err) {
       console.warn('[screenshot]', err)
       toast.error('Could not copy screenshot')
     }
-  }, [viewMode, homeName, currentBlueprint?.name, activeLevelId])
+  }, [captureViewportDataUrl, buildScreenshotMeta])
+
+  /** Chrome-free viewport → framed PNG file download (same header/footer as Copy screenshot). */
+  const handleDownloadScreenshot = useCallback(async () => {
+    if (!blueprint3dRef.current) {
+      toast.error('Nothing to capture yet')
+      return
+    }
+    try {
+      const dataUrl = captureViewportDataUrl()
+      if (!dataUrl) {
+        toast.error('Could not capture viewport')
+        return
+      }
+      const { header, footer, filename } = buildScreenshotMeta()
+      await downloadFramedScreenshot(dataUrl, { header, footer }, filename)
+      toast.success('Image downloaded')
+    } catch (err) {
+      console.warn('[screenshot]', err)
+      toast.error('Could not download image')
+    }
+  }, [captureViewportDataUrl, buildScreenshotMeta])
 
   const handleAddEntrance = useCallback(
     (kind: EntranceKind) => {
@@ -2650,17 +2706,22 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
                 onMeasureToggle={() => {
                   const next = !measureActive
                   setMeasureActive(next)
-                  blueprint3dRef.current?.three.setMeasureMode(next)
-                  if (next) {
-                    setEditOn(false)
-                    if (viewMode !== '3d') handleViewChange('3d')
-                  }
+                  if (next) setEditOn(false)
                 }}
                 onCopyScreenshot={handleCopyScreenshot}
+                onDownloadScreenshot={handleDownloadScreenshot}
                 landscapingVisible={landscapingVisible}
                 onLandscapingVisibleChange={setLandscapingVisible}
                 treesVisible={treesVisible}
                 onTreesVisibleChange={setTreesVisible}
+                doorsVisible={doorsVisible}
+                onDoorsVisibleChange={setDoorsVisible}
+                strengthEquipmentVisible={strengthEquipmentVisible}
+                onStrengthEquipmentVisibleChange={setStrengthEquipmentVisible}
+                cardioEquipmentVisible={cardioEquipmentVisible}
+                onCardioEquipmentVisibleChange={setCardioEquipmentVisible}
+                vehiclesVisible={vehiclesVisible}
+                onVehiclesVisibleChange={setVehiclesVisible}
                 shortWalls={shortWalls}
                 onShortWallsChange={setShortWalls}
                 areaNames={areas.map((a) => a.name)}
@@ -2818,11 +2879,15 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
                   ? wallSchedule.find((s) => s.n === selectedWallNumber) ?? null
                   : null
               }
-              walls={(blueprint3dRef.current?.model.floorplan.getWalls() || []).map((w, i) => ({
-                n: i + 1,
-                wall: w,
-                label: w.name || wallSchedule.find((s) => s.n === i + 1)?.role || `Wall ${i + 1}`
-              }))}
+              walls={(blueprint3dRef.current?.model.floorplan.getWalls() || []).map((w, i) => {
+                // Same number the 2D blue badge shows (floorplanner_view drawWallNumbers).
+                const n = w.num > 0 ? w.num : i + 1
+                return {
+                  n,
+                  wall: w,
+                  label: w.name || wallSchedule.find((s) => s.n === n)?.role || `Wall ${n}`
+                }
+              })}
               onClose={() => {
                 setSelectedWall(null)
                 setSelectedWallNumber(null)

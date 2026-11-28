@@ -3,10 +3,16 @@ import * as THREE from 'three'
 /**
  * Loads procedural placeholder geometry from URLs like:
  * procedural:box:WIDTH:HEIGHT:DEPTH:HEXCOLOR[:opacity]
- * procedural:smith:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Blazzed-style smith / functional trainer
- * procedural:dbrack:WIDTH:HEIGHT:DEPTH:HEXCOLOR — multi-tier DB/KB rack
- * procedural:tread:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Peloton-style treadmill (deck, rails, console)
- * procedural:bike:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Peloton Bike+ (frame, flywheel, screen)
+ * procedural:smith:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Blazzed-style smith / functional trainer (legacy)
+ * procedural:f90:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Flash F90 All-in-One Trainer (smith + sliding bench + stacks + pulley arms)
+ *   WIDTH = smith-bar axis (X, 203.2 for 80″), HEIGHT = 226.3 (89.1″), DEPTH = Z (168 used; bench/landmine at +Z). One mesh.
+ * procedural:dbrack:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Jordan Strength 4-tier DB/KB rack (53.71″ L × 31.79″ W × 43.34″ H); WIDTH=X, DEPTH=Z (loads face +Z)
+ * procedural:tread:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Peloton Tread (TR02: 68″×33″×62″).
+ *   WIDTH = belt axis (X), screen at −X. DEPTH = overall width (Z). HEIGHT = 62″.
+ * procedural:bike:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Peloton Bike+ (54″ L × 22″ W × 60″ H). Legacy; replaced by x24 in the plan.
+ *   WIDTH = stabilizer width (X). DEPTH = length (Z), screen faces +Z. HEIGHT = screen top.
+ * procedural:x24:WIDTH:HEIGHT:DEPTH:HEXCOLOR — NordicTrack X24 Bike (56.4″ L × 21.8″ W × 62.7″ H).
+ *   Same axes as bike: WIDTH = X, DEPTH = Z (handlebar/24″ screen end at +Z, seat at −Z), HEIGHT = screen top.
  * procedural:sauna:WIDTH:HEIGHT:DEPTH:HEXCOLOR — 3-person IR cabin + glass door + red light
  * procedural:plunge:WIDTH:HEIGHT:DEPTH:HEXCOLOR — NuRecover-style ice bath (rim, water, frame)
  * procedural:tub:WIDTH:HEIGHT:DEPTH:HEXCOLOR — standard alcove bathtub (rim, basin, water)
@@ -17,6 +23,8 @@ import * as THREE from 'three'
  * procedural:valvetrim:PLATE_D:LEVER_LEN:HEXCOLOR — pressure-balance valve trim, round plate on +Z face, two levers
  * procedural:handshower:BAR_LEN:ARM_LEN:HEXCOLOR — vertical slide bar + hand-shower head projecting +Z
  * procedural:chiller:WIDTH:HEIGHT:DEPTH:HEXCOLOR — compact chiller Pro beside plunge
+ * procedural:hose:LENGTH:DIA:AXIS:HEXCOLOR — straight tube segment along AXIS (x|y|z), centered on origin.
+ *   Chain segments (with a little overlap at the elbows) to route chiller hoses.
  * procedural:pool:WIDTH:HEIGHT:DEPTH:HEXCOLOR — inground pool (coping, water, tile band, steps)
  * procedural:coverbox:WIDTH:HEIGHT:DEPTH:HEXCOLOR — automatic pool-cover housing lid
  * procedural:phroof:WIDTH:HEIGHT:DEPTH:HEXCOLOR — pool-house gable standing-seam roof
@@ -51,6 +59,11 @@ import * as THREE from 'three'
  * procedural:woodhood:WIDTH:HEIGHT:DEPTH:HEXCOLOR — coastal-modern wood hood (apron + chimney, face +Z)
  * procedural:sshood:WIDTH:HEIGHT:DEPTH:HEXCOLOR — pro stainless canopy hood (wider than range, face +Z)
  * procedural:dishwasher:WIDTH:HEIGHT:DEPTH:HEXCOLOR — GE Profile-style 24″ DW (pocket handle, face +Z)
+ * procedural:icemaker:WIDTH:HEIGHT:DEPTH:HEXCOLOR — KitchenAid-style 18″ undercounter ice maker (stainless drop-down door, bar handle, louvered toe-kick, face +Z)
+ * procedural:potfiller:WIDTH:HEIGHT:DEPTH:HEXCOLOR — wall-mount pot filler (24″ dual-joint swing arm, two handles). Wall face +Z; arm reaches −Z (DEPTH = reach); Y=0 at spout outlet
+ * procedural:closetu:W:H:D:HEXCOLOR[:T] — U-shelf closet fit-out. W×D = clear interior (X × Z). Shelves line −X, +X, +Z walls (open aisle to −Z); T-thick west wall + north wall with door opening and closed door. +X and +Z sides are existing walls (no shell drawn)
+ * procedural:stairflight:WIDTH:RISERS:RISE:TREAD:LANDING:HEXCOLOR — solid straight flight + top landing + open-side guard. Local +X = toward top landing (descends toward −X); open guard on −Z; Y=0 at the lower floor
+ * procedural:plungepit:WIDTH:PIT_DEPTH:DEPTH:HEXCOLOR — floor-recessed cold plunge (coping ring at floor, liner, water, drain, 2 chiller hose ports on +X wall). Y=0 at finished floor, pit goes to −PIT_DEPTH
  * procedural:wallovenmono:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Monogram 30″ single wall oven (black glass control band + door, stainless handle bar, face +Z)
  * procedural:micromono:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Monogram-style 30″ microwave (black glass window + control panel, face +Z)
  * procedural:cabframe:WIDTH:HEIGHT:DEPTH:DRAWER_H:TOE:HEXCOLOR — frame-and-panel cabinet (2 doors, optional
@@ -60,6 +73,7 @@ import * as THREE from 'three'
  * procedural:vesselsink:WIDTH:HEIGHT:DEPTH:HEXCOLOR — Stainless single bowl sitting on top of a counter (rim lip, drain). Base at Y=0 = counter top
 * procedural:washtower:WIDTH:HEIGHT:DEPTH:HEXCOLOR — LG single-unit wash tower (dryer over washer, round doors, face +Z)
  * procedural:openshelf:WIDTH:HEIGHT:DEPTH:HEXCOLOR — open face-frame shelf unit (no doors)
+ * procedural:wireshelf:WIDTH:HEIGHT:DEPTH:FRAME_HEX:WIRE_HEX — 5-deck boltless wire shelving, black posts/rails + silver wire decks (Y=0 floor, W = E–W, D = N–S)
  * procedural:ssbase:WIDTH:HEIGHT:DEPTH:HEXCOLOR — outdoor base cab · stainless drawers on +X · stone/wood top
  * procedural:sswall:WIDTH:HEIGHT:DEPTH:HEXCOLOR — upper wall cab · stainless doors on +X
  * procedural:island:WIDTH:HEIGHT:DEPTH:HEXCOLOR — kitchen island base
@@ -69,6 +83,9 @@ import * as THREE from 'three'
  * procedural:toilet:WIDTH:HEIGHT:DEPTH:HEXCOLOR — toilet bowl + tank + seat
  * procedural:vanity:WIDTH:HEIGHT:DEPTH:HEXCOLOR — floating vanity + stone top + sink + faucet
  * procedural:furnace:WIDTH:HEIGHT:DEPTH:HEXCOLOR — residential furnace cabinet
+ * procedural:pvheater:DIA:OVERALL_H:VENT_RUN:HEX — Rheem XG75T06PV76U0 75 gal power-vent water heater (Ø26¼″, 71⅞″ tall). Front +Z, vent + gas run out the back (−Z) VENT_RUN cm from the tank axis.
+ * procedural:ml193:WIDTH:HEIGHT:DEPTH:HEX — Lennox ML193UH090XE48C furnace stack (21″×33″×27¾″ cabinet + coil + plenum + vents/gas/condensate). Front +Z, pipes run out the back (−Z).
+ * procedural:softener:WIDTH:HEIGHT:DEPTH:HEX — Whirlpool WHES40 softener (15″×48″×20½″). Front +Z, IN/OUT + drain stub out the back (−Z).
  * procedural:tv:WIDTH:HEIGHT:DEPTH:HEXCOLOR — flat-panel TV with bezel + mount
  * procedural:ustairs:WELL_W:WELL_D:FLIGHT_W:TOTAL_RISE:RISERS:HEXCOLOR[:flipns]
  *   flipns — top landing SW (upstairs loft arrival). Place ypos ≈ −TOTAL_RISE/2 so top sits on this floor and the run hangs from below.
@@ -112,6 +129,9 @@ import * as THREE from 'three'
  *   undermount cutout (0 = none) + back/side splash. FLAGS: 1 back(−Z) · 2 left(−X) · 4 right(+X).
  *   Slab bottom at Y=0; splash rises above THK (bbox is THK+SPLASH_H tall).
  * procedural:lsink:OPEN_W:HEIGHT:OPEN_D:HEX — undermount acrylic laundry sink (rim at Y=HEIGHT).
+ * procedural:ssink:WIDTH:HEIGHT:DEPTH:HEX — undermount stainless single bowl, one center drain.
+ * procedural:sinkbase:W:H:D:HEX:CAV_W:CAV_D — base cabinet with a centred top cavity for an undermount sink.
+ *   WIDTH along X (outer, e.g. 81.28 = 32″), DEPTH along Z (outer, e.g. 48.26 = 19″), HEIGHT = bowl depth (25.4 = 10″).
  * procedural:pulldown:HEIGHT:REACH:HEX — PROFLO Loftus-style pull-down kitchen faucet + escutcheon (spout +Z).
  * procedural:frontload:WIDTH:HEIGHT:DEPTH:HEX:KIND — GE front-load washer|dryer (porthole door, console; face +Z).
  * Dimensions are centimeters (scene units).
@@ -197,6 +217,20 @@ export class ProceduralLoader {
         geometry = buildSmithGeometry(width, height, depth)
         break
       }
+      case 'f90': {
+        // procedural:f90:WIDTH:HEIGHT:DEPTH:HEX — Flash F90 All-in-One Trainer (see buildF90Geometry)
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid f90 dimensions: ${url}`)
+        }
+        const built = buildF90Geometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
       case 'dbrack': {
         const width = parseFloat(parts[2])
         const height = parseFloat(parts[3])
@@ -206,7 +240,9 @@ export class ProceduralLoader {
         if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
           throw new Error(`Invalid dbrack dimensions: ${url}`)
         }
-        geometry = buildDumbbellRackGeometry(width, height, depth)
+        const built = buildDumbbellRackGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
         break
       }
       case 'tread': {
@@ -218,7 +254,9 @@ export class ProceduralLoader {
         if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
           throw new Error(`Invalid tread dimensions: ${url}`)
         }
-        geometry = buildTreadmillGeometry(width, height, depth)
+        const built = buildTreadmillGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
         break
       }
       case 'bike': {
@@ -230,7 +268,23 @@ export class ProceduralLoader {
         if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
           throw new Error(`Invalid bike dimensions: ${url}`)
         }
-        geometry = buildPelotonBikeGeometry(width, height, depth)
+        const built = buildPelotonBikeGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'x24': {
+        // procedural:x24:WIDTH:HEIGHT:DEPTH:HEX — NordicTrack X24 bike (see buildX24BikeGeometry)
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid x24 dimensions: ${url}`)
+        }
+        const built = buildX24BikeGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
         break
       }
       case 'sauna': {
@@ -371,6 +425,35 @@ export class ProceduralLoader {
           geometry = built.geometry
           materialsOverride = built.materials
         }
+        break
+      }
+      case 'hose': {
+        // procedural:hose:LENGTH:DIA:AXIS:HEX — one straight hose segment (axis x|y|z)
+        const len = parseFloat(parts[2])
+        const dia = parseFloat(parts[3])
+        const axis = (parts[4] || 'y') as 'x' | 'y' | 'z'
+        hex = (parts[5] ?? '').replace(/^#/, '') || '3f3f46'
+        if ([len, dia].some((n) => Number.isNaN(n) || n <= 0) || !['x', 'y', 'z'].includes(axis)) {
+          throw new Error(`Invalid hose dimensions: ${url}`)
+        }
+        const built = buildHoseGeometry(len, dia, axis, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'bottlefiller': {
+        // procedural:bottlefiller:WIDTH:HEIGHT:DEPTH:HEX — wall-mount bottle filler (plate on +Z wall face,
+        // arm reaches −Z by DEPTH, spout drops to Y=0 at the end). One mesh.
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = (parts[5] ?? '').replace(/^#/, '') || 'c0c5ca'
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid bottlefiller dimensions: ${url}`)
+        }
+        const built = buildBottleFillerGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
         break
       }
       case 'chiller': {
@@ -601,6 +684,88 @@ export class ProceduralLoader {
         materialsOverride = built.materials
         break
       }
+      case 'softener': {
+        // procedural:softener:W:H:D:HEX — Whirlpool WHES40 (15″×48″×20½″), front +Z, plumbing out the back
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5]?.replace(/^#/, '') || 'f1f2f3'
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid softener dimensions: ${url}`)
+        }
+        const built = buildWaterSoftenerGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'pvheater': {
+        // procedural:pvheater:DIA:OVERALL_H:VENT_RUN:HEX — Rheem XG75T06PV76U0 75 gal power vent
+        const dia = parseFloat(parts[2])
+        const overall = parseFloat(parts[3])
+        const ventRun = parseFloat(parts[4])
+        hex = parts[5]?.replace(/^#/, '') || 'e5e7eb'
+        if ([dia, overall, ventRun].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid pvheater dimensions: ${url}`)
+        }
+        const built = buildPowerVentHeaterGeometry(dia, overall, ventRun, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'ml193': {
+        // procedural:ml193:W:H:D:HEX — Lennox ML193UH090XE48C stack (cabinet + coil + plenum + piping)
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5]?.replace(/^#/, '') || 'b9bdc2'
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid ml193 dimensions: ${url}`)
+        }
+        const built = buildMl193FurnaceGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'wireshelf': {
+        // procedural:wireshelf:WIDTH:HEIGHT:DEPTH:FRAME_HEX:WIRE_HEX — 5-deck boltless wire shelving
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        const frameHex = parts[5]?.replace(/^#/, '') || '1f2327'
+        const wireHex = parts[6]?.replace(/^#/, '') || 'c0c4c9'
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid wireshelf dimensions: ${url}`)
+        }
+        const built = buildWireShelfGeometry(width, height, depth, frameHex, wireHex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'totes': {
+        // procedural:totes:L:W:H:COLS:TIERS:PITCH:GAP:BIN_HEX:LID_HEX — one mesh for a whole rack of lidded totes.
+        // L along local X, W along local Z; COLS totes side by side, TIERS stacked every PITCH cm. Y=0 = base of bottom tote.
+        const len = parseFloat(parts[2])
+        const wid = parseFloat(parts[3])
+        const hgt = parseFloat(parts[4])
+        const cols = Math.round(parseFloat(parts[5]))
+        const tiers = Math.round(parseFloat(parts[6]))
+        const pitch = parseFloat(parts[7])
+        const gap = parseFloat(parts[8])
+        const binHex = parts[9]?.replace(/^#/, '') || '151515'
+        const lidHex = parts[10]?.replace(/^#/, '') || 'f2c200'
+        if (
+          [len, wid, hgt, pitch].some((n) => Number.isNaN(n) || n <= 0) ||
+          Number.isNaN(gap) ||
+          cols < 1 ||
+          tiers < 1
+        ) {
+          throw new Error(`Invalid totes dimensions: ${url}`)
+        }
+        const built = buildToteGridGeometry(len, wid, hgt, cols, tiers, pitch, gap, binHex, lidHex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
       case 'sumppit': {
         // procedural:sumppit:DIA:DEPTH:DIA:HEX — uncovered pit
         const dia = parseFloat(parts[2])
@@ -701,6 +866,32 @@ export class ProceduralLoader {
           throw new Error(`Invalid lsofa dimensions: ${url}`)
         }
         const built = buildLSofaGeometry(boundW, height, boundD, armD, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'sinkbase': {
+        // sinkbase:W:H:D:HEX:CAV_W:CAV_D — base cabinet with an open cavity in its top,
+        // centred on the cabinet, for an undermount sink to hang through.
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = (parts[5] ?? '').replace(/^#/, '')
+        const cavW = parseFloat(parts[6])
+        const cavD = parseFloat(parts[7])
+        if (
+          !hex ||
+          [width, height, depth, cavW, cavD].some((n) => Number.isNaN(n) || n <= 0) ||
+          cavW >= width ||
+          cavD >= depth
+        ) {
+          throw new Error(`Invalid sinkbase dimensions: ${url}`)
+        }
+        const built = buildCabinetGeometry(width, height, depth, hex, {
+          w: cavW,
+          d: cavD,
+          floorY: height * 0.68
+        })
         geometry = built.geometry
         materialsOverride = built.materials
         break
@@ -939,6 +1130,19 @@ export class ProceduralLoader {
         materialsOverride = built.materials
         break
       }
+      case 'ssink': {
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = (parts[5] ?? '').replace(/^#/, '')
+        if (!hex || [width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid dsink dimensions: ${url}`)
+        }
+        const built = buildSingleBowlSinkGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
       case 'pulldown': {
         const height = parseFloat(parts[2])
         const reach = parseFloat(parts[3])
@@ -998,6 +1202,94 @@ export class ProceduralLoader {
           geometry = built.geometry
           materialsOverride = built.materials
         }
+        break
+      }
+      case 'icemaker': {
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid icemaker dimensions: ${url}`)
+        }
+        {
+          const built = buildIcemakerGeometry(width, height, depth, hex)
+          geometry = built.geometry
+          materialsOverride = built.materials
+        }
+        break
+      }
+      case 'potfiller': {
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid potfiller dimensions: ${url}`)
+        }
+        {
+          const built = buildPotFillerGeometry(width, height, depth, hex)
+          geometry = built.geometry
+          materialsOverride = built.materials
+        }
+        break
+      }
+      case 'closetu': {
+        const w = parseFloat(parts[2])
+        const h = parseFloat(parts[3])
+        const d = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        const t = parts[6] != null ? parseFloat(parts[6]) : 15.24
+        if ([w, h, d, t].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid closetu dimensions: ${url}`)
+        }
+        const built = buildClosetUGeometry(w, h, d, hex, t)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'closetopen': {
+        const w = parseFloat(parts[2])
+        const h = parseFloat(parts[3])
+        const dn = parseFloat(parts[4])
+        const ds = parseFloat(parts[5])
+        hex = parts[6].replace(/^#/, '')
+        if ([w, h, dn, ds].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid closetopen dimensions: ${url}`)
+        }
+        const built = buildClosetOpenGeometry(w, h, dn, ds, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'stairflight': {
+        const w = parseFloat(parts[2])
+        const risers = parseInt(parts[3], 10)
+        const rise = parseFloat(parts[4])
+        const tread = parseFloat(parts[5])
+        const landing = parseFloat(parts[6])
+        hex = parts[7].replace(/^#/, '')
+        // Optional 8th part: guard height in cm; 0 = no railing.
+        const guardH = parts[8] != null ? parseFloat(parts[8]) : 91.44
+        if ([w, rise, tread, landing].some((n) => Number.isNaN(n) || n <= 0) || !(risers >= 2) || Number.isNaN(guardH) || guardH < 0) {
+          throw new Error(`Invalid stairflight dimensions: ${url}`)
+        }
+        const built = buildStairFlightGeometry(w, risers, rise, tread, landing, hex, guardH)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'plungepit': {
+        const w = parseFloat(parts[2])
+        const pit = parseFloat(parts[3])
+        const d = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([w, pit, d].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid plungepit dimensions: ${url}`)
+        }
+        const built = buildPlungePitGeometry(w, pit, d, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
         break
       }
       case 'cypress': {
@@ -1245,6 +1537,23 @@ export class ProceduralLoader {
         }
         {
           const built = buildRakeGuardGeometry(span, drop, guardH, hex)
+          geometry = built.geometry
+          materialsOverride = built.materials
+        }
+        break
+      }
+      case 'handrail': {
+        // procedural:handrail:RUN:RISE:DIA:HEX — one sloped round-ish bar, no posts.
+        // Centerline runs from (−RUN/2, −RISE/2) to (+RUN/2, +RISE/2) in local X/Y.
+        const run = parseFloat(parts[2])
+        const rise = parseFloat(parts[3])
+        const dia = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([run, dia].some((n) => Number.isNaN(n) || n <= 0) || Number.isNaN(rise)) {
+          throw new Error(`Invalid handrail dimensions: ${url}`)
+        }
+        {
+          const built = buildHandrailGeometry(run, rise, dia, hex)
           geometry = built.geometry
           materialsOverride = built.materials
         }
@@ -1947,214 +2256,737 @@ function buildSmithGeometry(width: number, height: number, depth: number): THREE
   return merged
 }
 
-/** Jordan-style 4-tier dumbbell / kettlebell rack with loads on shelves. */
-function buildDumbbellRackGeometry(
+/**
+ * Flash F90 All-in-One Trainer — built from the Flash spec (70.2″ L × 80″ W × 89.1″ H) and product photos.
+ * Axes: X = smith-bar / width (plate posts + bar plates reach ±W/2), Y = up (feet at 0, top at H),
+ * Z = depth with the sliding bench + landmine on +Z and the weight stacks / pegboard on −Z.
+ * All parts are centre-positioned boxes/cylinders merged into ONE mesh with 4 material groups
+ * (frame · aluminium uprights · rubber plates · chrome), per reload-latency rule.
+ */
+function buildF90Geometry(
   width: number,
   height: number,
-  depth: number
-): THREE.BufferGeometry {
-  const geometries: THREE.BufferGeometry[] = []
-  const addBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+  depth: number,
+  frameHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const FRAME = 0 // black powder-coat: side panels, top housing, pegboard, bench carriage
+  const SILVER = 1 // 3″×3″ aluminium uprights + base rails
+  const PLATE = 2 // black bumper plates, bench pads, weight-stack plates
+  const CHROME = 3 // smith bar, guides, pulleys, pull-up / dip bars, cables, plate posts
+  const buckets: THREE.BufferGeometry[][] = [[], [], [], []]
+
+  const box = (mat: number, w: number, h: number, d: number, x: number, y: number, z: number) => {
     const g = new THREE.BoxGeometry(w, h, d)
-    g.translate(x, y + h / 2, z)
-    geometries.push(g)
+    g.translate(x, y, z)
+    buckets[mat].push(g)
   }
-  const addCyl = (r: number, h: number, x: number, y: number, z: number, axis: 'y' | 'x' = 'y') => {
-    const g = new THREE.CylinderGeometry(r, r, h, 14)
+  const cyl = (
+    mat: number,
+    r: number,
+    len: number,
+    x: number,
+    y: number,
+    z: number,
+    axis: 'x' | 'y' | 'z'
+  ) => {
+    const g = new THREE.CylinderGeometry(r, r, len, 14)
     if (axis === 'x') g.rotateZ(Math.PI / 2)
-    g.translate(x, axis === 'y' ? y + h / 2 : y, z)
-    geometries.push(g)
+    if (axis === 'z') g.rotateX(Math.PI / 2)
+    g.translate(x, y, z)
+    buckets[mat].push(g)
   }
 
-  const post = Math.min(5, width * 0.04)
-  const halfW = width / 2
-  const halfD = depth / 2
-  const shelfT = 2.2
-  const tiers = 4
-  const usableH = height - post * 2
+  const hw = width / 2
+  const hd = depth / 2
+  const H = height
+  const P = 7.62 // 3″ square tube
+  const xU = 58 // upright centre X
+  const panelX = xU + P / 2 + 1.2 // side panel centre X
+  const zR = -hd + 16 // rear upright plane
+  const zF = hd - 50 // front upright plane
+  const zMid = (zR + zF) / 2
+  const xG = 50 // smith guide X
+  const zS = zR + (zF - zR) * 0.4 // smith bar plane
+  const yBar = H * 0.56
+  const sides = [-1, 1]
+  const plateR = 22.5 // 45 lb bumper ≈ 450 mm dia
+  const plateT = 5
+  const plateDisc = (x: number, y: number, z: number) => cyl(PLATE, plateR, plateT, x, y, z, 'x')
 
-  // Side frames (Jumpman-ish silhouette via thick posts + braces)
-  for (const x of [-halfW + post, halfW - post]) {
-    addBox(post, height * 0.95, post, x, 0, -halfD + post)
-    addBox(post, height * 0.95, post, x, 0, halfD - post)
-    // Diagonal brace
-    addBox(post * 0.7, height * 0.7, post * 0.7, x, height * 0.15, 0)
+  // Feet, base rails and cross members
+  for (const s of sides) for (const z of [zR, zF]) box(FRAME, 12, 2.5, 12, s * xU, 1.25, z)
+  for (const s of sides) box(SILVER, P, P, zF - zR + P, s * xU, P / 2 + 2.5, zMid)
+  for (const z of [zR, zF]) box(SILVER, 2 * xU + P, P, P, 0, P / 2 + 2.5, z)
+
+  // Four main uprights (silver), top rails and mid safety cross
+  for (const s of sides) {
+    for (const z of [zR, zF]) box(SILVER, P, H - P - 2.5, P, s * xU, (2.5 + H - P) / 2, z)
   }
-  // Top + bottom rails
-  addBox(width - post, post * 0.8, post * 0.8, 0, height * 0.92, -halfD + post)
-  addBox(width - post, post * 0.8, post * 0.8, 0, height * 0.92, halfD - post)
-  addBox(width - post, post * 0.9, post * 0.9, 0, 0, 0)
+  for (const z of [zR, zF]) box(SILVER, 2 * xU + P, P, P, 0, H - P / 2, z)
+  for (const s of sides) box(SILVER, P, P, zF - zR + P, s * xU, H - P / 2, zMid)
+  box(SILVER, 2 * xU + P, P * 0.6, P * 0.6, 0, H * 0.42, zF)
 
-  // Four forward-canted shelves
-  for (let t = 0; t < tiers; t++) {
-    const y = post * 1.2 + (t + 0.15) * (usableH / tiers)
-    const cant = halfD * (0.15 + t * 0.02)
-    addBox(width * 0.9, shelfT, depth * 0.72, 0, y, cant * 0.15)
-    // Front lip
-    addBox(width * 0.9, post * 0.9, shelfT, 0, y + shelfT, halfD * 0.55)
+  // Black side panels + top housing (“ALL-IN-ONE TRAINER” shroud)
+  for (const s of sides) {
+    box(FRAME, 1.2, H - 30.5, zF - zR + 4, s * panelX, (2.5 + H - 28) / 2, zMid)
+  }
+  box(FRAME, 2 * panelX, 16, zF - zR - 14, 0, H - 20, zMid - 6)
 
-    if (t < 3) {
-      // Dumbbell pairs on lower tiers
-      const pairs = 3 + t
-      for (let p = 0; p < pairs; p++) {
-        const x = -halfW * 0.72 + (p + 0.5) * ((width * 0.8) / pairs)
-        const headR = 4.5 + t * 0.8
-        const handle = 14
-        addCyl(1.1, handle, x, y + shelfT + headR, 0, 'x')
-        addCyl(headR, 5, x - handle / 2, y + shelfT + headR, 0, 'x')
-        addCyl(headR, 5, x + handle / 2, y + shelfT + headR, 0, 'x')
-      }
-    } else {
-      // Top tier kettlebells
-      const count = 6
-      for (let k = 0; k < count; k++) {
-        const x = -halfW * 0.7 + (k + 0.5) * ((width * 0.78) / count)
-        const r = 5.5 + (k % 3) * 0.7
-        addCyl(r, r * 1.35, x, y + shelfT, halfD * 0.05, 'y')
-        // Handle arch (approx box)
-        addBox(r * 0.45, r * 0.9, r * 0.35, x, y + shelfT + r * 1.35, halfD * 0.05)
-      }
+  // Rear pegboard (storage panel) on the back of the rear uprights
+  box(FRAME, 2 * xU, H * 0.32, 1.6, 0, H * 0.74, zR - P / 2 - 0.8)
+
+  // Pulley arms (articulating) at the top front corners, cable + D-handle
+  for (const s of sides) {
+    const yA = H - 42
+    box(FRAME, 26, 4.5, 4.5, s * (xU + 13), yA, zF + 3)
+    cyl(CHROME, 7, 2.5, s * (xU + 27), yA, zF + 3, 'z')
+    cyl(CHROME, 0.4, 44, s * (xU + 27), yA - 22, zF + 3, 'y')
+    box(FRAME, 8, 2.2, 2.2, s * (xU + 27), yA - 46, zF + 3)
+  }
+
+  // Pull-up bar + dip handles at the top front
+  cyl(CHROME, 1.9, 2 * xU, 0, H - 9, zF + 4, 'x')
+  for (const s of sides) cyl(CHROME, 1.6, 26, s * 30, H - 16, zF - 4, 'z')
+
+  // Smith: vertical guides, counterbalanced bar with sleeves, J-hooks, loaded ends
+  for (const s of sides) cyl(CHROME, 1.6, H - 27, s * xG, 3 + (H - 27) / 2, zS, 'y')
+  cyl(CHROME, 1.8, 2 * (hw - 1), 0, yBar, zS, 'x')
+  for (const s of sides) {
+    cyl(CHROME, 2.6, 12, s * xG, yBar, zS, 'x')
+    for (const off of [9, 14.5]) plateDisc(s * (hw - off), yBar, zS)
+    for (const y of [yBar - 14, yBar + 12]) box(FRAME, 7, 2.2, 2.2, s * (xG - 3.5), y, zS)
+  }
+
+  // Plate posts on the outside of each side panel (3 posts × 2 plates)
+  const zP = zF - 6
+  for (const s of sides) {
+    for (const y of [0.36 * H, 0.52 * H, 0.68 * H]) {
+      const x0 = s * (panelX + 2)
+      const x1 = s * (hw - 6)
+      cyl(CHROME, 1.5, Math.abs(x1 - x0), (x0 + x1) / 2, y, zP, 'x')
+      for (const k of [0, 1]) plateDisc(s * (hw - 8 - 2.5 - k * 5.5), y, zP)
     }
   }
 
-  const merged = mergeGeometries(geometries)
-  for (const g of geometries) g.dispose()
-  return merged
+  // Dual 250 lb cast-iron weight stacks at the rear + guide rods
+  const stackZ = zR + 9
+  for (const s of sides) {
+    for (let i = 0; i < 10; i++) {
+      box(PLATE, 14, 12, 12, s * 44, 32 + i * 14.5, stackZ)
+    }
+    cyl(CHROME, 1, H - 30, s * 53, 3 + (H - 30) / 2, stackZ, 'y')
+  }
+
+  // Sliding bench (rails, carriage, seat / back / leg pads) and landmine base
+  const benchZ0 = -50
+  const benchZ1 = hd - 6
+  const benchLen = benchZ1 - benchZ0
+  const benchMid = (benchZ0 + benchZ1) / 2
+  for (const s of sides) box(FRAME, 4, 4, benchLen, s * 24, 22, benchMid)
+  box(FRAME, 60, 20, benchLen - 6, 0, 34, benchMid)
+  box(PLATE, 72, 6, 60, 0, 47, benchZ0 + 30)
+  box(PLATE, 72, 44, 6, 0, 69, benchZ0 + 3)
+  box(PLATE, 40, 6, 36, 0, 47, benchZ1 - 20)
+  box(FRAME, 70, 3, 16, 0, 1.5, hd - 8)
+  cyl(CHROME, 2.5, 60, 0, 9, hd - 8, 'x')
+
+  const geometry = mergeGeometriesGrouped(
+    buckets.map((geoms, materialIndex) => ({ geoms, materialIndex }))
+  )
+  for (const list of buckets) for (const g of list) g.dispose()
+
+  const materials: THREE.Material[] = [
+    new THREE.MeshPhongMaterial({
+      color: new THREE.Color(`#${frameHex}`),
+      specular: new THREE.Color(0x222222),
+      shininess: 25,
+    }),
+    new THREE.MeshPhongMaterial({
+      color: new THREE.Color(0xa8aeb6),
+      specular: new THREE.Color(0xffffff),
+      shininess: 90,
+    }),
+    new THREE.MeshPhongMaterial({
+      color: new THREE.Color(0x151515),
+      specular: new THREE.Color(0x333333),
+      shininess: 15,
+    }),
+    new THREE.MeshPhongMaterial({
+      color: new THREE.Color(0xd1d5db),
+      specular: new THREE.Color(0xffffff),
+      shininess: 120,
+    }),
+  ]
+  return { geometry, materials }
 }
 
-/** Peloton-style treadmill — deck, side rails, motor shroud, uprights, touchscreen. */
+/**
+ * Jordan Strength 4-tier kettlebell / dumbbell rack — 53.71″ L × 31.79″ W × 43.34″ H (product page).
+ * WIDTH = X (length), DEPTH = Z (loads face +Z), HEIGHT = Y.
+ * Two solid black side plates in a ramp profile (wide and low at the front, narrow at the top rear),
+ * with four rubber-lined trays canted forward. Three dumbbell tiers (hex heads, handles running
+ * front-to-back) and a top tier of red kettlebells, following the reference photo.
+ */
+function buildDumbbellRackGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  frameHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const FRAME = 0
+  const LINER = 1
+  const HEAD = 2
+  const KB = 3
+  const METAL = 4
+  const buckets: THREE.BufferGeometry[][] = [[], [], [], [], []]
+  const W = width
+  const H = height
+  const D = depth
+  const halfW = W / 2
+  const halfD = D / 2
+  const plateT = 2.5
+  const trayT = 2.4
+  const cant = 0.08
+  const sinC = Math.sin(cant)
+  const box = (mat: number, w: number, h: number, d: number, x: number, y: number, z: number) =>
+    pushBox(buckets[mat], w, h, d, x, y, z)
+  const rod = (
+    mat: number,
+    r: number,
+    a: { x: number; y: number; z: number },
+    b: { x: number; y: number; z: number }
+  ) => {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const dz = b.z - a.z
+    const g = new THREE.CylinderGeometry(r, r, Math.hypot(dx, dy, dz), 8)
+    g.applyQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(dx, dy, dz).normalize()
+      )
+    )
+    g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
+    buckets[mat].push(g)
+  }
+
+  // Side-plate ramp profile in Y–Z: front edge runs from the floor at +Z up and back to the top,
+  // the back edge steps in toward the floor. Tray depth follows the plate span at each height.
+  const zFront = (y: number) => halfD - (y / H) * (D - 20)
+  const zBack = (y: number) =>
+    y <= H - 18 ? -halfD + 6 - (y / (H - 18)) * 6 : -halfD + ((y - (H - 18)) / 18) * 20
+
+  const profile = new THREE.Shape()
+  // Shape x = −Z, shape y = Y (rotated into place below)
+  profile.moveTo(-halfD, 0)
+  profile.lineTo(halfD - 6, 0)
+  profile.lineTo(halfD, H - 18)
+  profile.lineTo(halfD - 20, H)
+  profile.closePath()
+  for (const x of [halfW - plateT, -halfW]) {
+    const g = new THREE.ExtrudeGeometry(profile, { depth: plateT, bevelEnabled: false })
+    g.rotateY(Math.PI / 2)
+    g.translate(x, 0, 0)
+    buckets[FRAME].push(g)
+  }
+
+  // Front and back floor stretchers
+  box(FRAME, W - 2 * plateT, 3, 4, 0, 0, halfD - 6)
+  box(FRAME, W - 2 * plateT, 3, 4, 0, 0, -halfD + 8)
+
+  // Canted tray between the plates at height yc; returns its center Z and top-surface height fn.
+  const tray = (yc: number) => {
+    const zb = zBack(yc)
+    const zf = zFront(yc)
+    const zc = (zb + zf) / 2
+    const g = new THREE.BoxGeometry(W - 2 * plateT, trayT, zf - zb - 4)
+    g.rotateX(cant)
+    g.translate(0, yc, zc)
+    buckets[LINER].push(g)
+    return { zc, top: (z: number) => yc + trayT / 2 - (z - zc) * sinC }
+  }
+
+  // Three dumbbell tiers, seven pairs per tier across the length (handles run front-to-back)
+  const dbX = [-58, -38.7, -19.3, 0, 19.3, 38.7, 58]
+  const dbTiers = [
+    { y: 6, r: 6.8 },
+    { y: 31, r: 6.2 },
+    { y: 56, r: 5.6 }
+  ]
+  for (const tier of dbTiers) {
+    const t = tray(tier.y)
+    const za = t.zc - 12
+    const zb = t.zc + 12
+    for (const x of dbX) {
+      const ya = t.top(za) + tier.r
+      const yb = t.top(zb) + tier.r
+      for (const [y, z] of [
+        [ya, za],
+        [yb, zb]
+      ]) {
+        const head = new THREE.CylinderGeometry(tier.r, tier.r, 8, 6)
+        head.rotateX(Math.PI / 2)
+        head.translate(x, y, z)
+        buckets[HEAD].push(head)
+      }
+      rod(METAL, 1.1, { x, y: ya, z: za }, { x, y: yb, z: zb })
+    }
+  }
+
+  // Top tray: four red kettlebells with black arch handles (as in the photo)
+  const kb = tray(80)
+  for (const x of [-40, -13.3, 13.3, 40]) {
+    const bodyY = kb.top(kb.zc) + 7.5
+    const body = new THREE.SphereGeometry(8.5, 18, 12)
+    body.translate(x, bodyY, kb.zc)
+    buckets[KB].push(body)
+    const handle = new THREE.TorusGeometry(4.6, 0.9, 8, 18)
+    handle.translate(x, bodyY + 8, kb.zc)
+    buckets[FRAME].push(handle)
+  }
+
+  const geometry = mergeGeometriesGrouped(
+    buckets.map((geoms, materialIndex) => ({ geoms, materialIndex }))
+  )
+  for (const list of buckets) for (const g of list) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(frameHex, { shininess: 30 }),
+      phong('2a2d33', { shininess: 6 }),
+      phong('141414', { shininess: 25 }),
+      phong('d7262b', { shininess: 60 }),
+      phong('b8bec6', { shininess: 90, specular: new THREE.Color(0xffffff) })
+    ]
+  }
+}
+
+/**
+ * Peloton Tread (original / TR02), from the manual and reviews.
+ * 68″ L × 33″ W × 62″ H, belt 59″ × 20″, step-up 8″, 23.8″ screen.
+ * No motor hood — the belt runs to a slim nose, uprights rise off the footrails,
+ * side rails run back from a continuous front handle, red centerline on the belt.
+ * Screen end stays at −X so the saved rotation still faces the same way.
+ * Parts touch the WIDTH × HEIGHT × DEPTH box so the centered footprint does not move.
+ */
 function buildTreadmillGeometry(
   width: number,
   height: number,
-  depth: number
-): THREE.BufferGeometry {
-  const geometries: THREE.BufferGeometry[] = []
-  const addBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-    const g = new THREE.BoxGeometry(w, h, d)
-    g.translate(x, y + h / 2, z)
-    geometries.push(g)
+  depth: number,
+  frameHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const FRAME = 0
+  const BELT = 1
+  const SCREEN = 2
+  const RED = 3
+  const METAL = 4
+  const buckets: THREE.BufferGeometry[][] = [[], [], [], [], []]
+  const box = (mat: number, w: number, h: number, d: number, x: number, y: number, z: number) =>
+    pushBox(buckets[mat], w, h, d, x, y, z)
+  const cyl = (
+    mat: number,
+    r: number,
+    len: number,
+    x: number,
+    y: number,
+    z: number,
+    axis: 'x' | 'y' | 'z'
+  ) => pushCyl(buckets[mat], r, len, x, y, z, axis)
+
+  const IN = 2.54
+  const L = width
+  const W = depth
+  const step = 8 * IN
+  const beltL = 59 * IN
+  const beltW = 20 * IN
+  const rail = (W - beltW) / 2
+  const chassisH = step * 0.58
+  const beltT = 2.4
+  // 59″ belt set back from a short rear cap; the rest of the 68″ is the front nose.
+  const nose = 16
+  const beltFront = -L / 2 + nose
+  const beltRear = beltFront + beltL
+  const beltX = (beltFront + beltRear) / 2
+  const beltY = chassisH
+  const post = 4.4
+  const uprightX = beltFront + 3
+  const railY = step + 30 * IN
+  const uprightZ = W / 2 - post / 2
+
+  // Deck. Full length and width so the centered footprint stays put. Flat nose, no hood.
+  box(FRAME, L, chassisH, W, 0, 0, 0)
+  box(FRAME, beltL + 6, step - chassisH, rail, beltX, chassisH, -(beltW / 2 + rail / 2))
+  box(FRAME, beltL + 6, step - chassisH, rail, beltX, chassisH, beltW / 2 + rail / 2)
+  box(BELT, beltL, beltT, beltW, beltX, beltY, 0)
+  // Red centerline (the Tread's racing stripe), running the length of the belt
+  box(RED, beltL - 8, 0.45, 1.5, beltX, beltY + beltT, 0)
+  // Rear roller, axle across the belt
+  cyl(FRAME, 4.2, beltW + 1, beltRear - 3.2, beltY + 2, 0, 'z')
+
+  // Uprights grow off the outer footrails. No top crossbar between them.
+  const uprightH = railY - step
+  box(FRAME, post, uprightH, post, uprightX, step, -uprightZ)
+  box(FRAME, post, uprightH, post, uprightX, step, uprightZ)
+  // Continuous front handle (across Z) + side rails running back along the deck (+X)
+  cyl(METAL, 1.7, uprightZ * 2, uprightX, railY, 0, 'z')
+  const sideLen = beltL * 0.4
+  cyl(METAL, 1.55, sideLen, uprightX + sideLen / 2, railY, -uprightZ, 'x')
+  cyl(METAL, 1.55, sideLen, uprightX + sideLen / 2, railY, uprightZ, 'x')
+  // Incline (left) and speed (right) knobs on the runner side of the handle
+  for (const s of [-1, 1]) {
+    cyl(METAL, 2.5, 3.4, uprightX + 2.2, railY + 1.5, s * (uprightZ - 9), 'x')
+    cyl(RED, 1.1, 1.2, uprightX + 4.1, railY + 1.5, s * (uprightZ - 9), 'x')
   }
-  const addCyl = (r: number, h: number, x: number, y: number, z: number, axis: 'y' | 'x' | 'z' = 'y') => {
-    const g = new THREE.CylinderGeometry(r, r, h, 14)
-    if (axis === 'x') g.rotateZ(Math.PI / 2)
-    if (axis === 'z') g.rotateX(Math.PI / 2)
-    g.translate(x, axis === 'y' ? y + h / 2 : y, z)
-    geometries.push(g)
+  // Safety key on the right upright
+  box(RED, 1.4, 5.5, 2.2, uprightX, railY - 16, uprightZ)
+
+  // 23.8″ 16:9 screen at the −X nose. Face looks toward +X (the runner). Top pins HEIGHT.
+  const diag = 23.8 * IN
+  const aspect = Math.hypot(16, 9)
+  const screenAcross = diag * (16 / aspect)
+  const screenTall = diag * (9 / aspect)
+  const screenT = 3.2
+  const screenX = -L / 2 + 7
+  const screenY = height - screenTall / 2 - 1.2
+  const bezel = new THREE.BoxGeometry(screenT, screenTall, screenAcross)
+  bezel.rotateZ(-0.16)
+  bezel.translate(screenX, screenY, 0)
+  buckets[FRAME].push(bezel)
+  const glass = new THREE.BoxGeometry(0.7, screenTall * 0.9, screenAcross * 0.9)
+  glass.rotateZ(-0.16)
+  glass.translate(screenX + 1.5, screenY, 0)
+  buckets[SCREEN].push(glass)
+  // Neck from the handle up to the screen
+  const neck = new THREE.CylinderGeometry(1.8, 2.2, 1, 10)
+  const neckLen = Math.hypot(screenX - uprightX, screenY - screenTall / 2 - railY)
+  neck.scale(1, neckLen, 1)
+  neck.applyQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(screenX - uprightX, screenY - screenTall / 2 - railY, 0).normalize()
+    )
+  )
+  neck.translate(uprightX + (screenX - uprightX) * 0.45, railY + (screenY - screenTall / 2 - railY) * 0.45, 0)
+  buckets[FRAME].push(neck)
+  // Camera lip — pins the top of the bounding box at HEIGHT
+  box(FRAME, 8, 2.4, screenT, screenX, height - 2.4, 0)
+
+  const geometry = mergeGeometriesGrouped(
+    buckets.map((geoms, materialIndex) => ({ geoms, materialIndex }))
+  )
+  for (const list of buckets) for (const g of list) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(frameHex, { shininess: 28 }),
+      phong('2b2b2b', { shininess: 8 }),
+      phong('0c1018', { shininess: 90, specular: new THREE.Color(0x6688aa) }),
+      phong('e11d2e', { shininess: 40 }),
+      phong('c5cad1', { shininess: 80, specular: new THREE.Color(0xffffff) })
+    ]
   }
-
-  const halfW = width / 2
-  const halfD = depth / 2
-  const deckH = Math.min(20, height * 0.14)
-  const beltW = width * 0.78
-  const beltD = depth * 0.72
-  const railT = Math.min(4, depth * 0.06)
-
-  // Base / chassis
-  addBox(width * 0.96, deckH * 0.55, depth * 0.92, 0, 0, 0)
-  // Running deck slab
-  addBox(beltW + railT * 2, deckH * 0.35, beltD + railT, 0, deckH * 0.5, depth * 0.02)
-  // Belt surface (slightly proud)
-  addBox(beltW, 1.2, beltD, 0, deckH * 0.85, depth * 0.02)
-  // Side rails along belt
-  addBox(railT, deckH * 0.7, beltD, -beltW / 2 - railT / 2, deckH * 0.45, depth * 0.02)
-  addBox(railT, deckH * 0.7, beltD, beltW / 2 + railT / 2, deckH * 0.45, depth * 0.02)
-  // Rear roller cap
-  addCyl(deckH * 0.35, beltW * 0.95, 0, deckH * 0.55, halfD * 0.78, 'x')
-  // Front motor shroud (west / −X end)
-  const shroudW = width * 0.18
-  addBox(shroudW, deckH * 1.15, depth * 0.88, -halfW + shroudW / 2, 0, 0)
-
-  // Uprights at front of deck (screen end = −X)
-  const post = Math.min(5, depth * 0.08)
-  const uprightX = -halfW + shroudW * 0.55
-  const uprightH = height * 0.72
-  addBox(post, uprightH, post, uprightX, deckH, -halfD * 0.55)
-  addBox(post, uprightH, post, uprightX, deckH, halfD * 0.55)
-  // Crossbar / handle
-  addCyl(1.6, depth * 0.7, uprightX, deckH + uprightH * 0.55, 0, 'z')
-  // Side handrail stubs toward rear
-  addCyl(1.3, depth * 0.35, uprightX + depth * 0.08, deckH + uprightH * 0.42, -halfD * 0.35, 'x')
-  addCyl(1.3, depth * 0.35, uprightX + depth * 0.08, deckH + uprightH * 0.42, halfD * 0.35, 'x')
-
-  // Console neck + 23.8" class touchscreen
-  const screenH = Math.min(height * 0.28, 42)
-  const screenW = Math.min(depth * 0.85, 55)
-  const screenT = 2.5
-  const screenY = deckH + uprightH * 0.78
-  addBox(post * 1.2, height * 0.12, post * 0.8, uprightX, deckH + uprightH * 0.65, 0)
-  addBox(screenT, screenH, screenW, uprightX - post, screenY, 0)
-  // Screen bezel lip
-  addBox(1.2, screenH * 0.92, screenW * 0.92, uprightX - post - 1.5, screenY + screenH * 0.04, 0)
-
-  const merged = mergeGeometries(geometries)
-  for (const g of geometries) g.dispose()
-  return merged
 }
 
-/** Peloton Bike+ — flywheel, frame, saddle, bars, rotating touchscreen. */
+/**
+ * Peloton Bike+ — A-frame from the owner's manual and a side-profile review.
+ * Rear stabilizer, diagonal tube up to the bars, forks down to the front stabilizer,
+ * flywheel in the front triangle, cranks on the diagonal, saddle and weight horns behind,
+ * bullhorn bars, red resistance knob, 23.8″ screen facing +Z (rider).
+ * Outer box stays WIDTH × HEIGHT × DEPTH so the saved center and rotation still land.
+ */
 function buildPelotonBikeGeometry(
   width: number,
   height: number,
-  depth: number
-): THREE.BufferGeometry {
-  const geometries: THREE.BufferGeometry[] = []
-  const addBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-    const g = new THREE.BoxGeometry(w, h, d)
-    g.translate(x, y + h / 2, z)
-    geometries.push(g)
+  depth: number,
+  frameHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const FRAME = 0
+  const PAD = 1
+  const SCREEN = 2
+  const RED = 3
+  const METAL = 4
+  const buckets: THREE.BufferGeometry[][] = [[], [], [], [], []]
+  const box = (mat: number, w: number, h: number, d: number, x: number, y: number, z: number) =>
+    pushBox(buckets[mat], w, h, d, x, y, z)
+  const cyl = (
+    mat: number,
+    r: number,
+    len: number,
+    x: number,
+    y: number,
+    z: number,
+    axis: 'x' | 'y' | 'z'
+  ) => pushCyl(buckets[mat], r, len, x, y, z, axis)
+  const rod = (
+    mat: number,
+    r: number,
+    x1: number,
+    y1: number,
+    z1: number,
+    x2: number,
+    y2: number,
+    z2: number
+  ) => {
+    const dx = x2 - x1
+    const dy = y2 - y1
+    const dz = z2 - z1
+    const len = Math.hypot(dx, dy, dz)
+    const g = new THREE.CylinderGeometry(r, r, len, 12)
+    g.applyQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(dx, dy, dz).normalize()
+      )
+    )
+    g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2)
+    buckets[mat].push(g)
   }
-  const addCyl = (r: number, h: number, x: number, y: number, z: number, axis: 'y' | 'x' | 'z' = 'y') => {
-    const g = new THREE.CylinderGeometry(r, r, h, 16)
-    if (axis === 'x') g.rotateZ(Math.PI / 2)
-    if (axis === 'z') g.rotateX(Math.PI / 2)
-    g.translate(x, axis === 'y' ? y + h / 2 : y, z)
-    geometries.push(g)
+
+  const IN = 2.54
+  const W = width
+  const D = depth
+  const rearZ = -D / 2 + 3.6
+  // Bars sit just behind the screen; the front stabilizer and flywheel are under them.
+  const frontStabZ = D / 2 - 16
+  const handleZ = D / 2 - 22
+  const handleY = 100
+  const tube = 2.15
+
+  // Stabilizers. Rear face at −DEPTH/2, ends at ±WIDTH/2, bottoms on the floor.
+  box(FRAME, W, 5.2, 7.2, 0, 0, rearZ)
+  box(FRAME, W, 5.2, 7.2, 0, 0, frontStabZ)
+  // Transport wheels on the front stabilizer, leveling feet on the rear
+  for (const s of [-1, 1]) {
+    cyl(METAL, 3.3, 3.4, s * (W / 2 - 5), 3.3, frontStabZ + 2.2, 'x')
+    cyl(FRAME, 2.2, 2.4, s * (W / 2 - 6), 0, rearZ, 'y')
   }
 
-  const halfW = width / 2
-  const halfD = depth / 2
-  const tube = Math.min(3.2, width * 0.08)
+  // Diagonal spine, rear foot → handlebar cluster, then forks down to the front stabilizer
+  rod(FRAME, tube, 0, 7, rearZ, 0, handleY - 6, handleZ)
+  rod(FRAME, tube * 0.9, -7, handleY - 10, handleZ + 2, -7, 8, frontStabZ)
+  rod(FRAME, tube * 0.9, 7, handleY - 10, handleZ + 2, 7, 8, frontStabZ)
+  rod(FRAME, tube * 0.7, -7, 14, frontStabZ, 7, 14, frontStabZ)
 
-  // Stabilizer feet (front + rear)
-  addBox(width * 0.92, tube * 0.7, tube * 1.4, 0, 0, halfD * 0.85)
-  addBox(width * 0.75, tube * 0.7, tube * 1.4, 0, 0, -halfD * 0.75)
+  // Flywheel in the front triangle + a thin outer ring, belt guard back toward the cranks
+  const flyZ = (handleZ + frontStabZ) / 2
+  const flyY = 26
+  const flyR = 13
+  cyl(FRAME, flyR, 6.5, 0, flyY, flyZ, 'x')
+  cyl(METAL, flyR + 1.1, 1.6, 0, flyY, flyZ, 'x')
+  cyl(METAL, 3.2, 8, 0, flyY, flyZ, 'x')
+  box(FRAME, 1.8, 12, 20, 0, flyY - 8, flyZ - 16)
 
-  // Main spine (rear → front / −Z → +Z toward screen)
-  addBox(tube * 1.1, tube * 1.1, depth * 0.72, 0, height * 0.22, -depth * 0.02)
-  // Seat tube
-  addCyl(tube * 0.55, height * 0.42, 0, height * 0.18, -halfD * 0.35, 'y')
-  // Saddle
-  addBox(width * 0.45, tube * 0.7, depth * 0.14, 0, height * 0.58, -halfD * 0.35)
-  // Handlebar post
-  addCyl(tube * 0.5, height * 0.38, 0, height * 0.2, halfD * 0.25, 'y')
-  // Handlebars
-  addCyl(1.4, width * 0.7, 0, height * 0.55, halfD * 0.25, 'x')
-  addCyl(1.2, depth * 0.12, -width * 0.32, height * 0.52, halfD * 0.22, 'z')
-  addCyl(1.2, depth * 0.12, width * 0.32, height * 0.52, halfD * 0.22, 'z')
+  // Cranks (170 mm) on the diagonal tube, pedals out to each side
+  const crankZ = -8
+  const crankY = 38
+  const crankLen = 17
+  cyl(METAL, 1.5, 11, 0, crankY, crankZ, 'x')
+  for (const s of [-1, 1]) {
+    const ang = s < 0 ? 0.7 : 0.7 + Math.PI
+    const arm = new THREE.BoxGeometry(2.2, crankLen, 2.2)
+    arm.translate(0, crankLen / 2, 0)
+    arm.rotateX(ang)
+    arm.translate(s * 5.5, crankY, crankZ)
+    buckets[METAL].push(arm)
+    const py = crankY + crankLen * Math.cos(ang)
+    const pz = crankZ + crankLen * Math.sin(ang)
+    box(FRAME, 9, 2.2, 6, s * 12, py - 1.1, pz)
+  }
 
-  // Flywheel (front)
-  const wheelR = Math.min(width * 0.42, depth * 0.22, height * 0.18)
-  addCyl(wheelR, tube * 1.2, 0, wheelR * 1.05, halfD * 0.55, 'x')
-  addCyl(wheelR * 0.55, tube * 1.5, 0, wheelR * 1.05, halfD * 0.55, 'x')
-  // Belt guard / shroud
-  addBox(width * 0.55, wheelR * 1.6, depth * 0.12, 0, tube, halfD * 0.42)
+  // Seat tube, saddle, dumbbell horns behind the saddle
+  const seatZ = -46
+  rod(FRAME, tube * 0.85, 0, 46, seatZ, 0, 104, seatZ)
+  box(PAD, 14, 4.2, 26, 0, 104, seatZ + 1)
+  rod(FRAME, 1.05, -5, 100, seatZ - 2, -8, 108, seatZ - 12)
+  rod(FRAME, 1.05, 5, 100, seatZ - 2, 8, 108, seatZ - 12)
 
-  // Screen mast + 23.8" touchscreen (faces +Z / rider)
-  const mastH = height * 0.55
-  addCyl(tube * 0.45, mastH, 0, height * 0.28, halfD * 0.12, 'y')
-  const screenW = Math.min(width * 1.35, 52)
-  const screenH = Math.min(height * 0.28, 40)
-  addBox(screenW, screenH, 2.2, 0, height * 0.72, halfD * 0.18)
-  addBox(screenW * 0.9, screenH * 0.85, 1.2, 0, height * 0.735, halfD * 0.18 + 1.4)
+  // Handlebar post, bullhorns, center loop, bottle holders
+  rod(FRAME, tube * 0.8, 0, handleY - 16, handleZ - 2, 0, handleY, handleZ)
+  cyl(METAL, 1.45, W * 0.62, 0, handleY, handleZ, 'x')
+  for (const s of [-1, 1]) {
+    rod(METAL, 1.25, s * (W * 0.28), handleY, handleZ, s * (W * 0.34), handleY + 6, handleZ + 12)
+    cyl(FRAME, 3.2, 14, s * 9, handleY - 22, handleZ - 2, 'y')
+  }
+  rod(METAL, 1.15, -6, handleY + 1, handleZ, -6, handleY + 8, handleZ + 9)
+  rod(METAL, 1.15, 6, handleY + 1, handleZ, 6, handleY + 8, handleZ + 9)
+  cyl(METAL, 1.15, 12, 0, handleY + 8, handleZ + 9, 'x')
 
-  // Pedal cranks (simple)
-  addCyl(1.1, width * 0.35, 0, height * 0.28, 0, 'x')
-  addBox(width * 0.12, 2, depth * 0.08, -width * 0.28, height * 0.26, tube)
-  addBox(width * 0.12, 2, depth * 0.08, width * 0.28, height * 0.26, -tube)
+  // Red resistance knob on the spine, between the rider's knees
+  cyl(RED, 3.4, 4, 0, 56, -6, 'y')
+  cyl(METAL, 1.3, 5, 0, 52, -6, 'y')
 
-  const merged = mergeGeometries(geometries)
-  for (const g of geometries) g.dispose()
-  return merged
+  // Screen mast + 23.8″ display. Front face at +DEPTH/2, top at HEIGHT. Faces the rider (+Z).
+  const diag = 23.8 * IN
+  const aspect = Math.hypot(16, 9)
+  const screenW = Math.min(W - 3, diag * (16 / aspect))
+  const screenH = diag * (9 / aspect)
+  const screenT = 3.4
+  const screenZ = D / 2 - screenT / 2
+  const screenY = height - screenH / 2
+  rod(FRAME, 1.7, 0, handleY + 4, handleZ + 6, 0, screenY - screenH / 2 + 2, screenZ - 2)
+  box(FRAME, screenW, screenH, screenT, 0, screenY - screenH / 2, screenZ)
+  box(SCREEN, screenW * 0.9, screenH * 0.88, 0.5, 0, screenY - screenH / 2 + screenH * 0.05, screenZ + screenT / 2 - 0.45)
+  box(FRAME, 8, 2.2, screenT, 0, height - 2.2, screenZ)
+
+  const geometry = mergeGeometriesGrouped(
+    buckets.map((geoms, materialIndex) => ({ geoms, materialIndex }))
+  )
+  for (const list of buckets) for (const g of list) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(frameHex, { shininess: 32 }),
+      phong('1a1a1a', { shininess: 10 }),
+      phong('0c1018', { shininess: 90, specular: new THREE.Color(0x6688aa) }),
+      phong('e11d2e', { shininess: 45 }),
+      phong('c5cad1', { shininess: 85, specular: new THREE.Color(0xffffff) })
+    ]
+  }
+}
+
+/**
+ * NordicTrack X24 Bike — 56.4″ L × 21.8″ W × 62.7″ H (product photos).
+ * Side layout sampled from the reference side view: rear horn at −Z, crank housing mid-frame,
+ * front frame tubes rising from the front stabilizer (+Z) to the handlebar post, flywheel on the
+ * front frame, seat post rising from the housing toward −Z, 24″ pivoting screen at the front end.
+ * Frame tubes sit at X = ±10, seat/handlebar posts on the centerline. The outer box is
+ * exactly WIDTH × HEIGHT × DEPTH so the saved center and rotation stay put.
+ */
+function buildX24BikeGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  frameHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const FRAME = 0
+  const PAD = 1
+  const SCREEN = 2
+  const RED = 3
+  const METAL = 4
+  const buckets: THREE.BufferGeometry[][] = [[], [], [], [], []]
+  const W = width
+  const H = height
+  const D = depth
+  const box = (mat: number, w: number, h: number, d: number, x: number, y: number, z: number) =>
+    pushBox(buckets[mat], w, h, d, x, y, z)
+  const cyl = (
+    mat: number,
+    r: number,
+    len: number,
+    x: number,
+    y: number,
+    z: number,
+    axis: 'x' | 'y' | 'z'
+  ) => pushCyl(buckets[mat], r, len, x, y, z, axis)
+  const rod = (
+    mat: number,
+    r: number,
+    a: { x: number; y: number; z: number },
+    b: { x: number; y: number; z: number }
+  ) => {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const dz = b.z - a.z
+    const g = new THREE.CylinderGeometry(r, r, Math.hypot(dx, dy, dz), 12)
+    g.applyQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(dx, dy, dz).normalize()
+      )
+    )
+    g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
+    buckets[mat].push(g)
+  }
+
+  // Reference side view (px): u 175→805 spans rear horn tip → front wheel (= −D/2 → +D/2);
+  // v 60→880 spans screen top → floor (= H → 0). Lateral X is set by the photos' front view.
+  const sx = D / 630
+  const sy = H / 820
+  const Z = (px: number) => (px - 490) * sx
+  const Y = (py: number) => (880 - py) * sy
+  const at = (px: number, py: number, x = 0) => ({ x, y: Y(py), z: Z(px) })
+  const fx = 10 // frame tube lateral offset
+  const halfW = W / 2
+  const rearZ = -D / 2 + 3
+  const frontZ = D / 2 - 3
+
+  // Stabilizers + transport wheels
+  box(FRAME, W, 4, 6, 0, 0, frontZ)
+  box(FRAME, W * 0.9, 4, 6, 0, 0, Z(262))
+  for (const s of [-1, 1]) cyl(METAL, 3.5, 3, s * (halfW - 1.5), 3.5, frontZ - 1, 'x')
+
+  // Base rails and rear leg (both sides)
+  for (const s of [-1, 1]) {
+    rod(FRAME, 1.8, at(262, 852, s * fx), at(790, 846, s * fx))
+    rod(FRAME, 2, at(300, 850, s * fx), at(440, 715, s * fx))
+    // Front frame: front stabilizer up to the handlebar post
+    rod(FRAME, 2.2, at(790, 830, s * fx), at(560, 480, s * fx))
+    // Top tube from the crank housing to the handlebar post
+    rod(FRAME, 2.2, at(440, 640, s * fx), at(560, 480, s * fx))
+  }
+
+  // Crank housing (grey mesh faces on both sides) + crank arms and pedals
+  const crankX = 0
+  cyl(FRAME, 14.7, 12, crankX, Y(700), Z(440), 'x')
+  for (const s of [-1, 1]) {
+    cyl(METAL, 12.5, 0.8, s * 6.6, Y(700), Z(440), 'x')
+    rod(FRAME, 1.4, at(440, 700, s * 13), at(470, 745, s * 13))
+    box(FRAME, 6, 2, 9, s * 13, Y(745) - 1, Z(470))
+  }
+  cyl(METAL, 1.2, 26, 0, Y(700), Z(440), 'x')
+
+  // Flywheel on the front frame (between the tubes), with axle
+  cyl(METAL, 17, 6, 0, Y(630), Z(648), 'x')
+  cyl(FRAME, 1.2, 22, 0, Y(630), Z(648), 'x')
+
+  // Seat tube + seat (nose down slightly) + rear horn with grips
+  rod(FRAME, 2.2, at(430, 650), at(262, 445))
+  const seat = new THREE.BoxGeometry(16, 4, 27)
+  seat.rotateX(-0.12)
+  seat.translate(0, Y(432), Z(268))
+  buckets[PAD].push(seat)
+  rod(FRAME, 1.6, at(300, 520), at(190, 498))
+  cyl(FRAME, 1.5, 44, 0, Y(498), rearZ, 'x')
+  for (const s of [-1, 1]) cyl(PAD, 2.2, 6, s * 22, Y(498), rearZ, 'z')
+
+  // Handlebar post, handlebars with grips, monitor arm, red resistance knob
+  rod(FRAME, 1.9, at(555, 490), at(560, 372))
+  rod(FRAME, 1.5, at(520, 372), at(640, 330))
+  cyl(METAL, 1.4, 46, 0, Y(365), Z(578), 'x')
+  for (const s of [-1, 1]) cyl(PAD, 2.4, 8, s * 23, Y(365), Z(578), 'x')
+  rod(FRAME, 1.8, at(640, 330), at(690, 240))
+  cyl(RED, 1.6, 3.5, 0, Y(462), Z(505), 'y')
+
+  // 24″ pivoting touchscreen at the front end. Face looks back toward the rider (−Z).
+  // Top is pinned to HEIGHT; the panel leans back (top toward −Z) like the photo.
+  const tilt = -0.2
+  const screenW = 53
+  const screenH = 40
+  const screenT = 3
+  const screenY = H - (screenH / 2) * Math.cos(tilt) - (screenT / 2) * Math.abs(Math.sin(tilt))
+  const screenZ = Z(645)
+  const place = (g: THREE.BufferGeometry) => {
+    g.rotateX(tilt)
+    g.translate(0, screenY, screenZ)
+    return g
+  }
+  buckets[FRAME].push(place(new THREE.BoxGeometry(screenW, screenH, screenT)))
+  buckets[SCREEN].push(place(new THREE.BoxGeometry(screenW * 0.92, screenH * 0.9, 0.5).translate(0, 0, -screenT / 2 - 0.2)))
+
+  const geometry = mergeGeometriesGrouped(
+    buckets.map((geoms, materialIndex) => ({ geoms, materialIndex }))
+  )
+  for (const list of buckets) for (const g of list) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(frameHex, { shininess: 30 }),
+      phong('1a1a1a', { shininess: 10 }),
+      phong('0c1018', { shininess: 90, specular: new THREE.Color(0x6688aa) }),
+      phong('e11d2e', { shininess: 45 }),
+      phong('c5cad1', { shininess: 85, specular: new THREE.Color(0xffffff) })
+    ]
+  }
 }
 
 function phong(hex: string, opts: Partial<THREE.MeshPhongMaterialParameters> = {}) {
@@ -2514,8 +3346,8 @@ function buildLSofaGeometry(
   // North arm of east run
   pushBox(body, arm * 0.9, height * 0.7, armW, eastX, seatH * 0.15, -halfD + armW / 2)
 
-  // Corner back fill (continuous L back)
-  pushBox(body, arm * 0.5, backH, arm * 0.5, halfW - arm * 0.35, seatH * 0.35, halfD - arm * 0.35)
+  // No separate corner block: the south and east backs already meet at the outer corner,
+  // so the L stays congruent with the long runs.
 
   // South seat cushions
   const southCushions = Math.max(2, Math.round((boundW - arm) / 70))
@@ -2783,10 +3615,52 @@ function buildJeepParts(
   }
 }
 
+/** Box whose top face slopes down by `drop` toward +Z (nose). Use for hood / cab roof rake. */
+function pushWedgeTop(
+  target: THREE.BufferGeometry[],
+  w: number,
+  h: number,
+  d: number,
+  drop: number,
+  x: number,
+  y: number,
+  z: number
+) {
+  const g = new THREE.BoxGeometry(w, h, d)
+  const pos = g.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const py = pos.getY(i)
+    if (py > 0) {
+      const t = (pos.getZ(i) + d / 2) / d // 0 at tail, 1 at nose
+      pos.setY(i, py - drop * t)
+    }
+  }
+  g.computeVertexNormals()
+  g.translate(x, y + h / 2, z)
+  target.push(g)
+}
+
+/** Box tilted about X (positive angle leans the top toward +Z). Centre-space. */
+function pushTiltedBoxAt(
+  target: THREE.BufferGeometry[],
+  w: number,
+  h: number,
+  d: number,
+  angle: number,
+  x: number,
+  y: number,
+  z: number
+) {
+  const g = new THREE.BoxGeometry(w, h, d)
+  g.rotateX(angle)
+  g.translate(x, y, z)
+  target.push(g)
+}
+
 /**
- * SuperCrew short-bed pickup (F-150 Tremor) — simple readable silhouette.
- * Nose +Z: hood → long cab → open bed → tailgate (−Z).
- * Few boxes: clear cab/bed step-down, big tires, flat grille + orange bar.
+ * SuperCrew short-bed pickup (F-150 Tremor), full-height silhouette.
+ * Heights are authored in cm for a ~201 cm tall truck and scaled by item height.
+ * Nose +Z: sloped hood → raked windshield → sloped roof → open bed → tailgate (−Z).
  */
 function buildPickupTruckParts(
   width: number,
@@ -2800,13 +3674,15 @@ function buildPickupTruckParts(
 ) {
   const halfW = width / 2
   const halfD = depth / 2
+  const k = height / 201.42
+  const cm = (v: number) => v * k
 
-  // Tremor: taller tires / stance
-  const wheelR = Math.min(height * 0.19, width * 0.22, 40)
-  const wheelW = Math.min(width * 0.13, 30)
-  const frameY = wheelR * 0.5
+  // 35" tires on 20" wheels (Tremor), ~22 cm ground clearance.
+  const wheelR = Math.min(height * 0.2, width * 0.2, 41)
+  const wheelW = Math.min(width * 0.12, 27)
+  const frameY = cm(21)
 
-  // SuperCrew 5.5′ bed: long cab, short bed (hood 17% | cab 54% | bed 29%)
+  // SuperCrew 5.5' bed: hood 17% | cab 54% | bed 29%
   const hoodLen = depth * 0.17
   const cabLen = depth * 0.54
   const bedLen = depth * 0.29
@@ -2814,69 +3690,89 @@ function buildPickupTruckParts(
   const cabZ = halfD - hoodLen - cabLen / 2
   const bedZ = -halfD + bedLen / 2
 
-  const rockerH = Math.min(20, height * 0.09)
-  const hoodH = height * 0.24
-  const cabBodyH = height * 0.34
-  const greenH = height * 0.38
-  const bedRailH = height * 0.2
+  // Vertical stack (cm above ground): frame 21 · rocker top 45 · beltline 120 · roof ~196 · bed floor 55 · bed rail top 110
+  const rockerTop = cm(45)
+  const rockerH = rockerTop - frameY
+  const hoodY = cm(33)
+  const hoodH = cm(72) // hood top ~105 at the cowl, ~91 at the grille after the drop
+  const beltY = cm(120)
+  const roofY = cm(196)
+  const greenH = roofY - beltY
+  const bedFloorY = cm(55)
+  const bedWallH = cm(55)
   const wallT = Math.min(8, width * 0.035)
 
-  // Chassis under hood+cab only (bed reads open)
-  pushBox(body, width * 0.86, rockerH, hoodLen + cabLen, 0, frameY, halfD - (hoodLen + cabLen) / 2)
-  pushBox(body, width * 0.8, rockerH * 0.75, bedLen * 0.92, 0, frameY - 1, bedZ)
-
-  // Hood
-  const hoodY = frameY + rockerH * 0.55
-  pushBox(body, width * 0.88, hoodH, hoodLen * 0.92, 0, hoodY, hoodZ)
-
-  // Flat grille + Tremor orange bar (no honeycomb grid)
-  const grilleW = width * 0.7
-  const grilleH = hoodH * 0.9
-  const grilleY = hoodY + hoodH * 0.05
-  pushBox(trim, grilleW, grilleH, 5, 0, grilleY, halfD - 2)
-  pushBox(accent, grilleW * 0.9, Math.max(3.5, grilleH * 0.12), 3, 0, grilleY + grilleH * 0.2, halfD)
-  // Headlight blocks
-  const lampW = width * 0.09
-  pushBox(trim, lampW, grilleH * 0.95, 4, -halfW + lampW * 1.15, grilleY, halfD - 1.5)
-  pushBox(trim, lampW, grilleH * 0.95, 4, halfW - lampW * 1.15, grilleY, halfD - 1.5)
-  // Bumper
-  pushBox(trim, width * 0.94, rockerH, 14, 0, 4, halfD - 5)
-
-  // SuperCrew cab (long greenhouse)
-  const cabBottom = frameY + rockerH * 0.45
-  pushBox(body, width * 0.92, cabBodyH, cabLen * 0.98, 0, cabBottom, cabZ)
-  const greenY = cabBottom + cabBodyH * 0.82
-  pushBox(body, width * 0.84, greenH * 0.7, cabLen * 0.9, 0, greenY, cabZ - cabLen * 0.02)
-  // Windshield + continuous side glass + backlight
-  pushBox(glass, width * 0.7, greenH * 0.65, 3, 0, greenY + greenH * 0.12, cabZ + cabLen * 0.42)
-  pushBox(glass, 2.5, greenH * 0.58, cabLen * 0.72, -halfW + 4, greenY + greenH * 0.1, cabZ)
-  pushBox(glass, 2.5, greenH * 0.58, cabLen * 0.72, halfW - 4, greenY + greenH * 0.1, cabZ)
-  pushBox(glass, width * 0.68, greenH * 0.5, 2.5, 0, greenY + greenH * 0.1, cabZ - cabLen * 0.46)
-
-  // Open bed — step down from cab roof
-  const bedFloorY = frameY + rockerH * 0.15
-  pushBox(trim, width * 0.84, 5, bedLen * 0.88, 0, bedFloorY, bedZ)
-  pushBox(body, wallT, bedRailH, bedLen * 0.88, -halfW + wallT * 1.5, bedFloorY, bedZ)
-  pushBox(body, wallT, bedRailH, bedLen * 0.88, halfW - wallT * 1.5, bedFloorY, bedZ)
-  // Bulkhead + tailgate
-  pushBox(body, width * 0.9, bedRailH * 1.05, wallT * 1.4, 0, bedFloorY, bedZ + bedLen * 0.46)
-  pushBox(body, width * 0.88, bedRailH * 0.95, wallT * 1.4, 0, bedFloorY, -halfD + wallT * 1.2)
-  // Taillight stubs
-  pushBox(trim, 8, bedRailH * 0.85, 5, -halfW + 7, bedFloorY + 2, -halfD + 3)
-  pushBox(trim, 8, bedRailH * 0.85, 5, halfW - 7, bedFloorY + 2, -halfD + 3)
-  pushBox(trim, width * 0.9, rockerH * 0.85, 12, 0, 3, -halfD + 4)
-
-  // Wheels — wide track, long wheelbase
   const track = width * 0.8
   const wheelbase = depth * 0.66
   const wx = track / 2
   const fronts = halfD - (depth - wheelbase) / 2 - wheelR * 0.12
   const rears = -halfD + (depth - wheelbase) / 2 + wheelR * 0.18
+
+  // Lower body under hood + cab, and the bed frame up to the bed floor.
+  pushBox(body, width * 0.86, rockerH, hoodLen + cabLen, 0, frameY, halfD - (hoodLen + cabLen) / 2)
+  pushBox(body, width * 0.84, bedFloorY - frameY, bedLen * 0.92, 0, frameY, bedZ)
+
+  // Hood: slopes down toward the grille.
+  pushWedgeTop(body, width * 0.9, hoodH, hoodLen * 0.95, cm(14), 0, hoodY, hoodZ)
+
+  // Front fascia: wide grille with horizontal bars, orange Tremor bar, headlights, fog lamps.
+  const grilleW = width * 0.7
+  const grilleH = hoodH * 0.8
+  const grilleY = hoodY + hoodH * 0.1
+  pushBox(trim, grilleW, grilleH, 4, 0, grilleY, halfD - 2)
+  for (const f of [0.3, 0.6]) {
+    pushBox(trim, grilleW * 0.96, 1.5, 2, 0, grilleY + grilleH * f, halfD)
+  }
+  pushBox(accent, grilleW * 0.9, Math.max(3, grilleH * 0.1), 2.5, 0, grilleY + grilleH * 0.88, halfD)
+  const lampW = width * 0.2
+  const lampX = width * 0.33
+  pushBox(trim, lampW, cm(22), 4, -lampX, cm(68), halfD - 1.5)
+  pushBox(trim, lampW, cm(22), 4, lampX, cm(68), halfD - 1.5)
+  pushBox(trim, width * 0.12, 5, 3, -width * 0.32, frameY + rockerH * 0.3, halfD)
+  pushBox(trim, width * 0.12, 5, 3, width * 0.32, frameY + rockerH * 0.3, halfD)
+  pushBox(trim, width * 0.96, rockerH * 1.05, 12, 0, 4, halfD - 5)
+
+  // Cab: body box to the beltline, sloped roof (lower at the windshield), raked windshield, side and rear glass.
+  const cabBottom = rockerTop
+  pushBox(body, width * 0.92, beltY - cabBottom, cabLen * 0.98, 0, cabBottom, cabZ)
+  pushWedgeTop(body, width * 0.86, greenH, cabLen * 0.9, cm(12), 0, beltY, cabZ - cabLen * 0.02)
+  // Windshield: raked back about 30° from vertical, spanning beltline to roof.
+  const wsZ = cabZ + cabLen * 0.45 - 1
+  pushTiltedBoxAt(glass, width * 0.72, greenH * 0.85, 2.5, -0.5, 0, beltY + greenH * 0.5, wsZ)
+  pushBox(glass, 2.5, greenH * 0.58, cabLen * 0.72, -halfW + 4, beltY + greenH * 0.1, cabZ)
+  pushBox(glass, 2.5, greenH * 0.58, cabLen * 0.72, halfW - 4, beltY + greenH * 0.1, cabZ)
+  pushBox(glass, width * 0.68, greenH * 0.5, 2.5, 0, beltY + greenH * 0.1, cabZ - cabLen * 0.46)
+  // Side mirrors on the A-pillars.
+  pushBox(trim, 6, 12, 10, -halfW - 3, cm(108), cabZ + cabLen * 0.4)
+  pushBox(trim, 6, 12, 10, halfW + 3, cm(108), cabZ + cabLen * 0.4)
+
+  // Open bed: dark liner floor, body-colour side walls, bulkhead, tailgate.
+  pushBox(trim, width * 0.84, 5, bedLen * 0.88, 0, bedFloorY, bedZ)
+  pushBox(body, wallT, bedWallH, bedLen * 0.88, -halfW + wallT * 1.5, bedFloorY, bedZ)
+  pushBox(body, wallT, bedWallH, bedLen * 0.88, halfW - wallT * 1.5, bedFloorY, bedZ)
+  pushBox(body, width * 0.9, bedWallH * 1.05, wallT * 1.4, 0, bedFloorY, bedZ + bedLen * 0.46)
+  pushBox(body, width * 0.88, bedWallH * 0.95, wallT * 1.4, 0, bedFloorY, -halfD + wallT * 1.2)
+  // Full-width taillight bar across the tailgate (orange accent).
+  pushBox(accent, width * 0.8, cm(10), 3, 0, cm(88), -halfD + 1)
+  pushBox(trim, width * 0.9, rockerH * 0.85, 12, 0, 3, -halfD + 4)
+
+  // Fender bulges over each wheel arch (body colour, outside the wheels).
+  for (const z of [fronts, rears]) {
+    pushBox(body, width * 0.05, wheelR * 1.2, wheelR * 2.0, -(halfW - width * 0.025), frameY + wheelR * 0.9, z)
+    pushBox(body, width * 0.05, wheelR * 1.2, wheelR * 2.0, halfW - width * 0.025, frameY + wheelR * 0.9, z)
+  }
+  // Running boards between the wheels.
+  const boardLen = fronts - rears - wheelR * 1.6
+  const boardZ = (fronts + rears) / 2
+  pushBox(trim, width * 0.05, 4, boardLen, -(halfW - width * 0.03), frameY - 2, boardZ)
+  pushBox(trim, width * 0.05, 4, boardLen, halfW - width * 0.03, frameY - 2, boardZ)
+
+  // Wheels: black tires, dark machined rims.
   for (const z of [fronts, rears]) {
     pushCyl(rubber, wheelR, wheelW, -wx, wheelR, z, 'x')
     pushCyl(rubber, wheelR, wheelW, wx, wheelR, z, 'x')
-    pushCyl(trim, wheelR * 0.55, wheelW * 0.35, -wx, wheelR, z, 'x')
-    pushCyl(trim, wheelR * 0.55, wheelW * 0.35, wx, wheelR, z, 'x')
+    pushCyl(trim, wheelR * 0.62, wheelW * 0.4, -wx, wheelR, z, 'x')
+    pushCyl(trim, wheelR * 0.62, wheelW * 0.4, wx, wheelR, z, 'x')
   }
 }
 
@@ -3781,9 +4677,9 @@ function buildRangeGeometry(
 }
 
 /**
- * GE Profile-style 24″ built-in dishwasher (PDP755 look):
- * fingerprint-resistant stainless door, recessed pocket handle, top-control
- * (no front buttons), status LED, black toe-kick. Face +Z. Y=0 at floor.
+ * GE Profile-style 24″ built-in dishwasher (PDP715SYVFS look):
+ * fingerprint-resistant stainless door, top control (no front buttons) with a
+ * recessed grip strip and display window, black toe-kick. Face +Z. Y=0 at floor.
  */
 function buildDishwasherGeometry(
   width: number,
@@ -3808,29 +4704,17 @@ function buildDishwasherGeometry(
 
   // Door panel (full stainless face)
   pushBox(steel, width * 0.94, doorH, 2.4, 0, toe + 0.8, faceZ)
-  // Subtle vertical grain ribs (fingerprint-resistant look)
-  const ribs = 9
-  for (let i = 0; i < ribs; i++) {
-    const rx = -width * 0.42 + ((i + 0.5) / ribs) * width * 0.84
-    pushBox(accent, 0.35, doorH * 0.92, 0.5, rx, toe + doorH * 0.08, faceZ + 1.3)
-  }
-
-  // Recessed pocket handle — centered, mid-upper door (GE Profile style)
-  const pocketW = Math.min(28, width * 0.42)
-  const pocketH = Math.max(3.2, height * 0.035)
-  const pocketY = toe + doorH * 0.52
-  // Pocket cavity (dark recess)
-  pushBox(dark, pocketW, pocketH, 2.8, 0, pocketY, faceZ - 0.2)
-  // Upper lip of pocket
-  pushBox(steel, pocketW + 1.5, 1.1, 1.6, 0, pocketY + pocketH * 0.55, faceZ + 1.0)
-  // Lower grip edge
-  pushBox(steel, pocketW + 0.8, 0.9, 2.0, 0, pocketY - pocketH * 0.35, faceZ + 0.6)
-
-  // Status LED strip above pocket (small horizontal indicator)
-  pushBox(accent, Math.min(10, width * 0.14), 0.7, 0.6, 0, pocketY + pocketH + 2.2, faceZ + 1.5)
-
-  // Top edge control hint (hidden top-control — thin dark strip at door top)
-  pushBox(dark, width * 0.88, 1.2, 1.8, 0, toe + doorH - 1.5, faceZ + 0.4)
+  // Top control (PDP715 look): plain brushed door, no front buttons, no pocket handle.
+  // The grip is a dark recessed strip across the upper door with a small display window.
+  const stripW = width * 0.56
+  const stripH = 3.4
+  const stripY = toe + doorH - 6.0
+  // dark recessed grip strip, front face just proud of the door
+  pushBox(dark, stripW, stripH, 1.8, 0, stripY, faceZ + 0.35)
+  // light display window inside the strip
+  pushBox(accent, stripW * 0.62, stripH * 0.32, 0.4, 0, stripY, faceZ + 1.35)
+  // thin status line on the top edge of the door
+  pushBox(dark, width * 0.22, 0.5, 1.2, 0, toe + doorH + 0.25, faceZ + 0.3)
 
   // Side reveals / install flanges
   pushBox(dark, 0.8, doorH * 0.98, depth * 0.5, -halfW + 0.5, toe + 0.5, -depth * 0.05)
@@ -3852,6 +4736,171 @@ function buildDishwasherGeometry(
       phong('141414', { shininess: 30, specular: new THREE.Color(0x333333) }),
       phong('9aa3aa', { shininess: 70, specular: new THREE.Color(0xcccccc) })
     ]
+  }
+}
+
+/**
+ * KitchenAid-style 18″ undercounter ice maker (KUID518SPS look): PrintShield stainless
+ * upper drop-down door with a full-width brushed bar handle on two stand-offs, a
+ * stainless lower kick panel with a small white wordmark plate, a dark seam between
+ * them, and a black louvered toe-kick grille at the floor. Face +Z. Y=0 at floor.
+ * The bar handle is the front-most element; the panels sit HANDLE_PROJ behind it so the
+ * overall bbox stays WIDTH × HEIGHT × DEPTH (Item recentres on bbox).
+ */
+function buildIcemakerGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const steel: THREE.BufferGeometry[] = []
+  const dark: THREE.BufferGeometry[] = []
+  const accent: THREE.BufferGeometry[] = []
+  const handle: THREE.BufferGeometry[] = []
+  const halfD = depth / 2
+  const steelHex = hex || 'c0c5ca'
+
+  const handleProj = 4.6
+  const faceZ = halfD - handleProj // outer face of door + kick panels
+  const panelT = 1.2
+  const panelZ = faceZ - panelT / 2 // center of a panelT-thick panel
+  const ventH = height * 0.08 // black louvered toe-kick
+  const seamY = height * 0.24 // kick panel / door seam
+  const doorBottom = seamY + 0.4
+  const doorH = height - doorBottom - 0.6 // hairline reveal at top
+  const handleY = height * 0.905
+  const barZ = halfD - 1.35 // bar front sits flush with bbox front
+
+  // Carcass — stainless body set back behind the front panels
+  const carcassFront = faceZ - panelT
+  const carcassBack = -halfD
+  pushBox(
+    steel,
+    width,
+    height,
+    carcassFront - carcassBack,
+    0,
+    0,
+    (carcassFront + carcassBack) / 2
+  )
+
+  // Lower kick panel (stainless) with a small white wordmark plate
+  pushBox(steel, width * 0.97, seamY - ventH, panelT, 0, ventH, panelZ)
+  const plateH = (seamY - ventH) * 0.22
+  const plateY = ventH + (seamY - ventH) / 2 - plateH / 2
+  pushBox(accent, width * 0.16, plateH, 0.25, 0, plateY, faceZ + 0.125)
+
+  // Dark seam between kick panel and door
+  pushBox(dark, width * 0.97, 0.4, 1.0, 0, seamY, faceZ - 0.5)
+  // Drop-down hinge brackets at the seam ends
+  for (const side of [-1, 1] as const) {
+    pushBox(dark, 1.6, 2.0, 1.4, side * width * 0.46, seamY - 1.4, faceZ - 0.7)
+  }
+
+  // Upper drop-down door (full stainless face)
+  pushBox(steel, width * 0.97, doorH, panelT, 0, doorBottom, panelZ)
+
+  // Black louvered toe-kick grille: dark backing + slats
+  pushBox(dark, width * 0.94, ventH * 0.94, 0.6, 0, ventH * 0.03, faceZ - 0.3)
+  const slats = 6
+  const pitch = (ventH - 1.0) / slats
+  for (let i = 0; i < slats; i++) {
+    pushBox(dark, width * 0.9, pitch * 0.5, 1.0, 0, 0.5 + i * pitch, faceZ - 0.2)
+  }
+
+  // Brushed bar handle on two stand-offs (projects to the bbox front)
+  pushCyl(handle, 1.35, width * 0.66, 0, handleY, barZ, 'x')
+  const standoffLen = barZ - faceZ
+  for (const side of [-1, 1] as const) {
+    pushCyl(handle, 0.7, standoffLen, side * width * 0.3, handleY, faceZ + standoffLen / 2, 'z')
+  }
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: steel, materialIndex: 0 },
+    { geoms: dark, materialIndex: 1 },
+    { geoms: accent, materialIndex: 2 },
+    { geoms: handle, materialIndex: 3 }
+  ])
+  for (const g of [...steel, ...dark, ...accent, ...handle]) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(steelHex, { shininess: 70, specular: new THREE.Color(0xdddddd) }),
+      phong('141414', { shininess: 30, specular: new THREE.Color(0x333333) }),
+      phong('f5f5f4', { shininess: 40 }),
+      phong(steelHex, { shininess: 120, specular: new THREE.Color(0xffffff) })
+    ]
+  }
+}
+
+/**
+ * Wall-mounted pot filler (ANZZI Braccia 24″ look): single-hole escutcheon with two
+ * handles, dual-jointed swing arm with a 24″ reach, and a spout that drops at the end.
+ * Plate back sits on local z=0 (the wall); the arm reaches to z=−DEPTH. Y=0 at the spout
+ * outlet, HEIGHT = top of the escutcheon. WIDTH = escutcheon width.
+ */
+function buildPotFillerGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const body: THREE.BufferGeometry[] = []
+  const plateD = 2.5
+  const plateH = Math.min(14, height * 0.6)
+  const armY = height - 4
+  const armR = 1.5
+  const spoutR = 1.1
+  const tipZ = -(depth - spoutR) // spout centre; outer edge lands on -DEPTH
+
+  // Escutcheon plate on the wall (back face at z=0)
+  pushBox(body, width, plateH, plateD, 0, height - plateH, -plateD / 2)
+  // Two handles on the plate face
+  for (const side of [-1, 1] as const) {
+    pushCyl(body, 0.7, 3.5, side * width * 0.3, height - plateH / 2, -plateD - 1.75, 'z')
+  }
+
+  // Dual-pivot swing arm (product page: ~11″ out from the wall, pivot, ~14″ second arm that swings
+  // sideways to the spout, spout drops at the end). Plan-view zig-zag + rounded elbow into the spout.
+  const armA = Math.min(27.94, depth * 0.46) // first arm, plate → pivot (11″)
+  const K = { x: 0, z: -(plateD + armA) } // pivot
+  const S = { x: -Math.min(15, depth * 0.25), z: tipZ } // spout centre (second arm swings to −X)
+  const L2 = Math.hypot(K.x - S.x, K.z - S.z)
+  const ux = (K.x - S.x) / L2
+  const uz = (K.z - S.z) / L2
+  const R = Math.max(2, Math.min(10, (armY - spoutR) * 0.5, L2 * 0.4)) // rounded elbow radius
+  const yE = armY - R // height where the elbow lands before the drop
+  const Q = { x: S.x + ux * R, z: S.z + uz * R } // where the second arm meets the elbow
+  const arm = new THREE.CurvePath<THREE.Vector3>()
+  arm.add(new THREE.LineCurve3(new THREE.Vector3(0, armY, -plateD), new THREE.Vector3(K.x, armY, K.z)))
+  arm.add(new THREE.LineCurve3(new THREE.Vector3(K.x, armY, K.z), new THREE.Vector3(Q.x, armY, Q.z)))
+  arm.add(
+    new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(Q.x, armY, Q.z),
+      new THREE.Vector3(S.x, armY, S.z),
+      new THREE.Vector3(S.x, yE, S.z)
+    )
+  )
+  body.push(new THREE.TubeGeometry(arm, 48, armR, 12, false))
+  // Pivot knuckle
+  {
+    const g = new THREE.SphereGeometry(armR * 1.4, 14, 10)
+    g.translate(K.x, armY, K.z)
+    body.push(g)
+  }
+  // Elbow and drop spout
+  {
+    const g = new THREE.SphereGeometry(spoutR, 14, 10)
+    g.translate(S.x, yE, S.z)
+    body.push(g)
+  }
+  pushCyl(body, spoutR, yE, S.x, 0, S.z, 'y')
+
+  const geometry = mergeGeometries(body)
+  for (const g of body) g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 45, specular: new THREE.Color(0x333333) })]
   }
 }
 
@@ -4069,7 +5118,8 @@ function buildCabinetGeometry(
   width: number,
   height: number,
   depth: number,
-  hex: string
+  hex: string,
+  cavity?: { w: number; d: number; floorY: number }
 ): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
   const body: THREE.BufferGeometry[] = []
   const door: THREE.BufferGeometry[] = []
@@ -4077,7 +5127,20 @@ function buildCabinetGeometry(
   const isWall = depth <= 40
   const toe = isWall ? 0 : Math.min(10, height * 0.12)
 
-  pushBox(body, width, height - toe, depth, 0, toe, 0)
+  if (cavity) {
+    // Solid below the cavity floor, then four walls around a centred opening up to the top.
+    const hw = cavity.w / 2
+    const hd = cavity.d / 2
+    const y0 = cavity.floorY
+    const h = height - y0
+    pushBox(body, width, y0 - toe, depth, 0, toe, 0)
+    pushBox(body, width / 2 - hw, h, depth, (-width / 2 - hw) / 2, y0, 0) // -X side
+    pushBox(body, width / 2 - hw, h, depth, (width / 2 + hw) / 2, y0, 0) // +X side
+    pushBox(body, 2 * hw, h, depth / 2 - hd, 0, y0, (-depth / 2 - hd) / 2) // -Z side
+    pushBox(body, 2 * hw, h, depth / 2 - hd, 0, y0, (depth / 2 + hd) / 2) // +Z side
+  } else {
+    pushBox(body, width, height - toe, depth, 0, toe, 0)
+  }
   if (toe > 0) pushBox(body, width * 0.92, toe, depth * 0.85, 0, 0, -depth * 0.02)
 
   const doors = Math.max(1, Math.round(width / 55))
@@ -4144,6 +5207,135 @@ function buildOpenShelfGeometry(
   const b = phong(hex)
   b.color.offsetHSL(0, 0, 0.06)
   return { geometry, materials: [a, b] }
+}
+
+/**
+ * Boltless 5-deck wire shelving (Harbor Freight U.S. GENERAL style). Y=0 at floor, W = E–W, D = N–S.
+ * Posts + perimeter rails on each deck, wire grid on each deck. Two material groups: frame, wire.
+ */
+function buildWireShelfGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  frameHex: string,
+  wireHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const frame: THREE.BufferGeometry[] = []
+  const wire: THREE.BufferGeometry[] = []
+  const post = 2.2
+  const rod = 1.0
+  const wireT = 0.35
+  const deckCount = 5
+  const halfW = width / 2
+  const halfD = depth / 2
+
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      pushBox(frame, post, height, post, sx * (halfW - post / 2), 0, sz * (halfD - post / 2))
+    }
+  }
+
+  const bottomDeck = 8
+  const topDeck = height - 2
+  for (let i = 0; i < deckCount; i++) {
+    const y = bottomDeck + ((topDeck - bottomDeck) * i) / (deckCount - 1)
+    // Perimeter rails (E–W front/back, N–S sides)
+    pushBox(frame, width, rod, rod, 0, y, halfD - rod / 2)
+    pushBox(frame, width, rod, rod, 0, y, -halfD + rod / 2)
+    pushBox(frame, rod, rod, depth, halfW - rod / 2, y, 0)
+    pushBox(frame, rod, rod, depth, -halfW + rod / 2, y, 0)
+    // Wire grid: E–W wires every ~5 cm of depth, N–S wires every ~5 cm of width
+    const zCount = Math.round(depth / 5) + 1
+    for (let j = 0; j < zCount; j++) {
+      const z = -halfD + (depth * j) / (zCount - 1)
+      pushBox(wire, width - post, wireT, wireT, 0, y + rod, z)
+    }
+    const xCount = Math.round(width / 5) + 1
+    for (let j = 0; j < xCount; j++) {
+      const x = -halfW + (width * j) / (xCount - 1)
+      pushBox(wire, wireT, wireT, depth - post, x, y + rod, 0)
+    }
+  }
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: frame, materialIndex: 0 },
+    { geoms: wire, materialIndex: 1 }
+  ])
+  for (const g of [...frame, ...wire]) g.dispose()
+  return { geometry, materials: [phong(frameHex), phong(wireHex)] }
+}
+
+/**
+ * Grid of Rubbermaid Roughneck-style lidded totes (black tapered bin, snap-on yellow lid) in ONE mesh.
+ * Local X = tote length, Z = tote width; Y=0 = floor of the bottom tote. Materials: [bin, lid].
+ */
+function buildToteGridGeometry(
+  len: number,
+  wid: number,
+  hgt: number,
+  cols: number,
+  tiers: number,
+  pitch: number,
+  gap: number,
+  binHex: string,
+  lidHex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const bin: THREE.BufferGeometry[] = []
+  const lid: THREE.BufferGeometry[] = []
+  const lidH = Math.min(4.4, hgt * 0.15)
+  const bodyH = hgt - lidH
+  const bottomScale = 0.9
+  const rowW = cols * len + (cols - 1) * gap
+
+  const pushTote = (cx: number, baseY: number) => {
+    // Tapered bin: bottom 90% of the rim size.
+    const body = new THREE.BoxGeometry(len - 1, bodyH, wid - 1)
+    const p = body.getAttribute('position')
+    for (let i = 0; i < p.count; i++) {
+      if (p.getY(i) < 0) {
+        p.setX(i, p.getX(i) * bottomScale)
+        p.setZ(i, p.getZ(i) * bottomScale)
+      }
+    }
+    body.translate(cx, baseY + bodyH / 2, 0)
+    bin.push(body)
+    // Rim lip under the lid
+    pushBox(bin, len - 0.2, 1.0, wid - 0.2, cx, baseY + bodyH - 1.0, 0)
+    // Horizontal ribs on both long faces
+    for (const f of [0.3, 0.6]) {
+      const t = bottomScale + (1 - bottomScale) * f
+      for (const sz of [-1, 1]) {
+        pushBox(bin, (len - 1) * t * 0.82, 1.2, 0.6, cx, baseY + bodyH * f, sz * ((wid - 1) * t * 0.5 + 0.2))
+      }
+    }
+    // Lid: base slab + raised centre panel
+    pushBox(lid, len + 0.6, lidH * 0.45, wid + 0.6, cx, baseY + bodyH, 0)
+    pushBox(lid, len - 7, lidH * 0.55, wid - 7, cx, baseY + bodyH + lidH * 0.45, 0)
+    // Lid skirt over the rim
+    pushBox(lid, len + 0.6, lidH * 0.6, 0.6, cx, baseY + bodyH - lidH * 0.15, (wid + 0.6) / 2 - 0.3)
+    pushBox(lid, len + 0.6, lidH * 0.6, 0.6, cx, baseY + bodyH - lidH * 0.15, -(wid + 0.6) / 2 + 0.3)
+    // Handle cut-outs on the short ends (dark)
+    for (const sx of [-1, 1]) {
+      pushBox(bin, 0.5, lidH * 0.5, wid * 0.4, cx + sx * ((len + 0.6) / 2 + 0.05), baseY + bodyH + 0.3, 0)
+    }
+  }
+
+  for (let k = 0; k < tiers; k++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = -rowW / 2 + len / 2 + c * (len + gap)
+      pushTote(cx, k * pitch)
+    }
+  }
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: bin, materialIndex: 0 },
+    { geoms: lid, materialIndex: 1 }
+  ])
+  for (const g of [...bin, ...lid]) g.dispose()
+  return {
+    geometry,
+    materials: [phong(binHex, { shininess: 25 }), phong(lidHex, { shininess: 35 })]
+  }
 }
 
 /**
@@ -4685,6 +5877,567 @@ function buildVanityGeometry(
   return {
     geometry,
     materials: [phong(hex), phong('2f3035', { shininess: 35 }), phong('b08d57', { shininess: 55 })]
+  }
+}
+
+/* ───────────── mechanical-room helper kit (pipes, tanks, fittings) ───────────── */
+
+/** Cylinder centered at (cx, cy, cz) with its axis along x/y/z. `rTop` tapers the +axis end. */
+function mechCyl(
+  dest: THREE.BufferGeometry[],
+  r: number,
+  len: number,
+  cx: number,
+  cy: number,
+  cz: number,
+  axis: 'x' | 'y' | 'z' = 'y',
+  segs = 24,
+  rTop?: number
+) {
+  const g = new THREE.CylinderGeometry(rTop ?? r, r, len, segs)
+  if (axis === 'x') g.rotateZ(-Math.PI / 2)
+  else if (axis === 'z') g.rotateX(Math.PI / 2)
+  g.translate(cx, cy, cz)
+  dest.push(g)
+}
+
+/** Round pipe between two points (any direction). */
+function mechPipe(
+  dest: THREE.BufferGeometry[],
+  r: number,
+  x0: number,
+  y0: number,
+  z0: number,
+  x1: number,
+  y1: number,
+  z1: number,
+  segs = 14
+) {
+  const a = new THREE.Vector3(x0, y0, z0)
+  const b = new THREE.Vector3(x1, y1, z1)
+  const dir = new THREE.Vector3().subVectors(b, a)
+  const len = dir.length()
+  if (len < 1e-6) return
+  const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5)
+  const g = new THREE.CylinderGeometry(r, r, len, segs)
+  g.applyQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
+  )
+  g.translate(mid.x, mid.y, mid.z)
+  dest.push(g)
+}
+
+/** Sphere (pipe elbows / rounded joints). */
+function mechBall(
+  dest: THREE.BufferGeometry[],
+  r: number,
+  cx: number,
+  cy: number,
+  cz: number
+) {
+  const g = new THREE.SphereGeometry(r, 14, 10)
+  g.translate(cx, cy, cz)
+  dest.push(g)
+}
+
+/**
+ * Whirlpool WHES40 / WHES40E 40,000-grain demand softener (Home Depot / Whirlpool Water Solutions):
+ * 15″ W × 20½″ D × 48″ H overall; salt-storage cabinet with the 9″×40″ resin tank inside, control
+ * valve + cover on the rear half, hinged salt lid on the front half. IN/OUT ports 41⅜″ above floor,
+ * 3⅜″ apart, stubbing out the BACK. Front = +Z. One merged mesh.
+ *   WIDTH = 38.1 (15″) · HEIGHT = 121.92 (48″) · DEPTH = 52.07 (20½″)
+ */
+function buildWaterSoftenerGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const body: THREE.BufferGeometry[] = []
+  const trim: THREE.BufferGeometry[] = []
+  const valve: THREE.BufferGeometry[] = []
+  const cover: THREE.BufferGeometry[] = []
+  const brass: THREE.BufferGeometry[] = []
+  const blue: THREE.BufferGeometry[] = []
+  const black: THREE.BufferGeometry[] = []
+  const led: THREE.BufferGeometry[] = []
+
+  const W = width
+  const D = depth
+  const H = height
+  const k = H / 121.92 // vertical scale vs. the nominal 48″ unit
+  const hw = W / 2
+  const hd = D / 2
+
+  const bodyTop = 98.5 * k
+  const portY = 105.09 * k // IN/OUT centerline 41⅜″
+  const zc = -hd + 14.5 // resin tank / valve axis (rear half)
+
+  // ─── Salt-storage cabinet ───
+  pushBox(body, W - 1.2, bodyTop - 1.5, D - 1.2, 0, 1.5, 0)
+  // Molded rim band + corner feet
+  pushBox(trim, W + 0.8, 3.2, D + 0.8, 0, bodyTop - 3.2, 0)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      pushBox(black, 4, 1.5, 4, sx * (hw - 4), 0, sz * (hd - 4))
+    }
+  }
+  // Front vertical panel groove + side grip recesses
+  pushBox(trim, 0.5, bodyTop - 14, 0.5, 0, 8, hd - 0.1)
+  for (const sx of [-1, 1]) {
+    pushBox(black, 0.6, 3, 16, sx * (hw - 0.2), bodyTop * 0.55, 0)
+  }
+
+  // ─── Hinged salt lid (front half) ───
+  const lidD = hd - 1.5 + 2
+  pushBox(trim, W - 2.6, 3.2, lidD, 0, bodyTop, (hd - 1.5 - 2) / 2)
+  pushBox(trim, W - 6, 0.5, lidD - 3, 0, bodyTop + 3.2, (hd - 1.5 - 2) / 2)
+  pushBox(trim, 12, 1.6, 3.2, 0, bodyTop + 3.2, hd - 6) // pull
+  // Hinge barrels at lid rear edge
+  for (const sx of [-1, 1]) mechCyl(trim, 1.1, 5, sx * (hw - 8), bodyTop + 2.2, -2.2, 'x')
+
+  // ─── Resin-tank dome + neck (rear) ───
+  mechCyl(body, 11.43, 5.5 * k, 0, bodyTop + (5.5 * k) / 2, zc, 'y', 32, 9.5)
+  mechCyl(black, 6.8, 2.2, 0, bodyTop + 5.5 * k + 1.1, zc, 'y', 24)
+
+  // ─── Control valve body + cover ───
+  const vBase = bodyTop + 5.5 * k
+  pushBox(valve, 17, 9.5 * k, 14, 0, vBase, zc)
+  // Valve side: motor/drive module (left) + turbine/meter pod (right)
+  mechCyl(valve, 3.4, 5, -(8.5 + 2.5), vBase + 4.4, zc, 'x', 16)
+  mechCyl(valve, 3.0, 5, 8.5 + 2.5, vBase + 4.4, zc, 'x', 16)
+  const coverY0 = bodyTop + 10 * k
+  const coverH = H - coverY0
+  pushBox(cover, 23, coverH, 17.5, 0, coverY0, zc - 0.5)
+  // Cover top parting line + vent slots
+  pushBox(black, 22.6, 0.25, 17.2, 0, H - 0.1, zc - 0.5)
+  for (let i = 0; i < 4; i++) {
+    pushBox(black, 11, 0.2, 0.7, 4, H + 0.0, zc - 5.5 + i * 2.6)
+  }
+  // Front fascia: LCD display, status LED, three buttons
+  const fz = zc - 0.5 + 17.5 / 2
+  pushBoxAt(black, 10.5, 5, 0.8, -3.2, H - 6.6, fz + 0.3) // display bezel
+  pushBoxAt(led, 7.4, 2.6, 0.4, -3.2, H - 6.6, fz + 0.8) // lit LCD
+  pushBoxAt(led, 1.0, 1.0, 0.5, 8.6, H - 3.4, fz + 0.3) // power LED
+  for (let i = 0; i < 3; i++) {
+    mechCyl(trim, 1.0, 0.9, 5.0 + i * 2.7, H - 8.8, fz + 0.4, 'z', 14)
+  }
+
+  // ─── IN / OUT plumbing stubs (back) + bypass manifold ───
+  const backZ = -hd
+  const tipZ = backZ - 12
+  const portX = 8.57 / 2 // 3⅜″ apart
+  for (const px of [-portX, portX]) {
+    mechPipe(brass, 1.9, px, portY, zc - 7, px, portY, tipZ, 14)
+    mechCyl(brass, 2.8, 2.4, px, portY, backZ - 5, 'z', 6) // hex union nut
+    mechCyl(brass, 2.3, 1.6, px, portY, tipZ + 0.8, 'z', 14) // thread collar
+  }
+  mechCyl(blue, 2.4, 1.2, -portX, portY, backZ - 8.5, 'z', 14) // IN tag ring
+  mechCyl(trim, 2.4, 1.2, portX, portY, backZ - 8.5, 'z', 14) // OUT tag ring
+  // Bypass cross-pipe with two quarter-turn handles
+  mechPipe(brass, 1.2, -portX, portY, backZ - 2.4, portX, portY, backZ - 2.4, 10)
+  pushBoxAt(black, 5.5, 0.9, 1.4, 0, portY + 3.2, backZ - 2.4)
+  mechCyl(black, 0.8, 3.4, 0, portY + 1.5, backZ - 2.4, 'y', 8)
+
+  // ─── Brine overflow + drain hose (to floor) ───
+  const ovX = 9
+  mechPipe(trim, 1.5, ovX, 85 * k, backZ + 0.5, ovX, 85 * k, backZ - 3.5, 10)
+  mechBall(trim, 1.6, ovX, 85 * k, backZ - 3.5)
+  mechPipe(black, 0.9, ovX, 85 * k, backZ - 3.5, ovX, 2, backZ - 3.5, 8)
+  // Floor runs go SIDEWAYS (toward −X, the open south side when the unit faces east) — never into the wall
+  mechPipe(black, 0.9, ovX, 2, backZ - 3.5, -(hw + 20), 2, backZ - 3.5, 8)
+  // Valve drain line: from valve drain port back over the cabinet, down behind it
+  const dX = -11.5
+  mechPipe(black, 0.9, dX, vBase + 4.4, zc, dX, vBase + 4.4, backZ - 7, 8)
+  mechPipe(black, 0.9, dX, vBase + 4.4, backZ - 7, dX, 2, backZ - 7, 8)
+  mechPipe(black, 0.9, dX, 2, backZ - 7, -(hw + 20), 2, backZ - 7, 8)
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: body, materialIndex: 0 },
+    { geoms: trim, materialIndex: 1 },
+    { geoms: valve, materialIndex: 2 },
+    { geoms: cover, materialIndex: 3 },
+    { geoms: brass, materialIndex: 4 },
+    { geoms: blue, materialIndex: 5 },
+    { geoms: black, materialIndex: 6 },
+    { geoms: led, materialIndex: 7 }
+  ])
+  for (const g of [...body, ...trim, ...valve, ...cover, ...brass, ...blue, ...black, ...led]) {
+    g.dispose()
+  }
+  return {
+    geometry,
+    materials: [
+      phong(hex || 'f1f2f3', { shininess: 30 }),
+      phong('dfe2e6', { shininess: 26 }),
+      phong('4b5560', { shininess: 40 }),
+      phong('f7f7f5', { shininess: 34 }),
+      phong('b88a4a', { shininess: 70, specular: new THREE.Color(0x665533) }),
+      phong('2563eb', { shininess: 40 }),
+      phong('15171a', { shininess: 24 }),
+      phong('4ade80', { shininess: 20, emissive: new THREE.Color(0x22c55e), emissiveIntensity: 0.55 })
+    ]
+  }
+}
+
+/**
+ * Rheem Performance High Demand 75 gal Tall natural-gas POWER VENT — XG75T06PV76U0
+ * (Home Depot #326589845 · Rheem spec sheet THD-PGPVHD): 75,100 BTU/h, 1″ water conns, ½″ gas.
+ *   A  71⅞″ to top of vent assembly (182.56 cm)     B  60¼″ tank height (153.04 cm)
+ *   C  26¼″ jacket diameter (66.68 cm)               D  14½″ to gas connection
+ *   E  11″ hot/cold top-port spacing                 F  53¼″ to side T&P valve
+ * 3″ Sch-40 PVC vent leaves the blower, 90° elbow at the top, then runs horizontally out the BACK (−Z)
+ * to the wall. Front = +Z (gas control, burner cover, EnergyGuide label). T&P + discharge pipe on −X,
+ * gas shutoff/drip leg on +X. One merged mesh.
+ *   WIDTH = 66.68 (jacket Ø) · HEIGHT = 182.56 (overall) · DEPTH = vent run from tank axis to wall (−Z)
+ */
+function buildPowerVentHeaterGeometry(
+  width: number,
+  height: number,
+  ventRun: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const jacket: THREE.BufferGeometry[] = []
+  const dark: THREE.BufferGeometry[] = []
+  const pvc: THREE.BufferGeometry[] = []
+  const brass: THREE.BufferGeometry[] = []
+  const red: THREE.BufferGeometry[] = []
+  const blue: THREE.BufferGeometry[] = []
+  const yellow: THREE.BufferGeometry[] = []
+  const label: THREE.BufferGeometry[] = []
+  const steel: THREE.BufferGeometry[] = []
+
+  const R = width / 2
+  const overall = height
+  const tankH = overall - 29.53 // 71⅞″ − 60¼″ = 11⅝″ of blower / vent assembly above the tank
+  const baseH = 4.2
+  const domeH = 3.0
+  const jacketTop = tankH - domeH - 0.6
+  const ventR = 4.45 // 3″ Sch-40 PVC OD 3.5″
+  const ventY = overall - ventR
+  const bx = 2 // blower axis (x, z)
+  const bz = -14
+
+  // ─── Tank ───
+  mechCyl(dark, R - 1.2, baseH, 0, baseH / 2, 0, 'y', 40) // molded base pan
+  mechCyl(jacket, R, jacketTop - baseH, 0, baseH + (jacketTop - baseH) / 2, 0, 'y', 48)
+  {
+    // Shoulder dome: wide at bottom, narrow at top
+    const dome = new THREE.CylinderGeometry(R - 5, R, domeH, 48)
+    dome.translate(0, jacketTop + domeH / 2, 0)
+    jacket.push(dome)
+  }
+  mechCyl(dark, R - 5.6, 0.6, 0, tankH - 0.3, 0, 'y', 40) // top plate
+  // Jacket seam bands
+  mechCyl(steel, R + 0.15, 0.6, 0, baseH + 1.5, 0, 'y', 48)
+  mechCyl(steel, R + 0.15, 0.6, 0, jacketTop - 1.2, 0, 'y', 48)
+
+  // ─── Front (+Z): burner cover, gas control, labels, drain ───
+  pushBoxAt(dark, 30, 17, 5, 0, 15.5, R - 1) // burner access cover
+  for (let i = 0; i < 5; i++) pushBoxAt(steel, 24, 0.5, 0.6, 0, 9.5 + i * 2.8, R + 1.6)
+  pushBoxAt(dark, 7, 3, 0.7, 0, 20.5, R + 1.7) // sight glass
+  // Gas control valve + dial
+  pushBoxAt(dark, 12, 13, 10, 0, 36.83, R + 3)
+  mechCyl(steel, 3.2, 2.2, 0, 39.5, R + 8.2, 'z', 20)
+  pushBoxAt(red, 1.0, 3.4, 0.5, 0, 39.5, R + 9.4) // dial pointer
+  // ½″ gas nipple → ball valve → tee (+ drip leg) → run to the back wall at x = +38
+  const gz = R + 3
+  const gy = 36.83 // 14½″ to gas connection
+  mechPipe(dark, 1.07, 6, gy, gz, 19, gy, gz, 10)
+  mechCyl(dark, 1.9, 4.2, 12.5, gy, gz, 'x', 14) // ball-valve body
+  pushBoxAt(yellow, 1.0, 1.4, 7, 12.5, gy + 3.2, gz) // handle (in line = open)
+  mechBall(dark, 1.7, 19, gy, gz) // tee
+  mechPipe(dark, 1.07, 19, gy, gz, 19, gy - 13, gz, 10) // drip leg
+  mechCyl(dark, 1.7, 2.2, 19, gy - 14.2, gz, 'y', 12) // cap
+  mechPipe(dark, 1.07, 19, gy, gz, 38, gy, gz, 10)
+  mechBall(dark, 1.5, 38, gy, gz)
+  mechPipe(dark, 1.07, 38, gy, gz, 38, gy, -ventRun + 3, 10)
+  mechCyl(steel, 2.6, 0.7, 38, gy, -ventRun + 2.6, 'z', 14) // wall escutcheon
+  // EnergyGuide (yellow) + rating plate (white)
+  pushBoxAt(yellow, 14, 20, 2, -8, 106, R - 0.8)
+  pushBoxAt(label, 10.5, 13, 2, 9, 76.5, R - 0.8)
+  pushBoxAt(dark, 13, 5, 2, 0, 128.5, R - 0.8) // brand badge
+  // Brass drain valve (front-left, low) + hose-thread cap + red lever
+  const dvx = -21
+  const dvz = Math.sqrt(R * R - dvx * dvx)
+  mechPipe(brass, 1.8, dvx, 7, dvz - 3, dvx, 7, dvz + 5, 12)
+  mechCyl(brass, 1.35, 2, dvx, 7, dvz + 6.2, 'z', 12)
+  pushBoxAt(red, 0.9, 5, 1.0, dvx, 9.4, dvz + 2.5)
+
+  // ─── Side (−X): T&P valve + 3/4″ discharge pipe to 6″ above floor ───
+  const tpY = 135.26 // 53¼″
+  const tpZ = 6
+  mechCyl(brass, 2.2, 8.5, -(R + 2.2), tpY, tpZ, 'x', 14)
+  mechCyl(brass, 2.8, 2.2, -(R - 0.2), tpY, tpZ, 'x', 6) // hex
+  pushBoxAt(steel, 1.0, 1.0, 7, -(R + 3.5), tpY + 2.3, tpZ + 1.6) // test lever
+  mechBall(brass, 1.5, -(R + 4.8), tpY, tpZ)
+  mechPipe(brass, 1.1, -(R + 4.8), tpY, tpZ, -(R + 4.8), 15.2, tpZ, 12) // discharge (6″ above floor)
+  // 75-gal side taps (plugged) for space-heating loops
+  for (const sy of [118, 92]) {
+    mechCyl(brass, 1.7, 2.4, -(R + 0.9), sy, -8, 'x', 12)
+    mechCyl(brass, 1.7, 2.4, R + 0.9, sy, -8, 'x', 12)
+  }
+
+  // ─── Top: hot / cold nipples, dielectric unions, anode hex ───
+  const portX = 27.94 / 2 // E = 11″ spacing
+  const portZ = 8
+  for (const [sx, ring] of [
+    [-portX, red],
+    [portX, blue]
+  ] as [number, THREE.BufferGeometry[]][]) {
+    mechPipe(brass, 1.7, sx, tankH - 0.4, portZ, sx, tankH + 9, portZ, 12)
+    mechCyl(steel, 3.0, 2.4, sx, tankH + 1.2, portZ, 'y', 6) // union nut
+    mechCyl(ring, 2.5, 1.3, sx, tankH + 5, portZ, 'y', 14) // heat-trap ring (hot red / cold blue)
+    mechCyl(brass, 2.1, 1.0, sx, tankH + 8.8, portZ, 'y', 12)
+  }
+  mechCyl(steel, 2.2, 1.6, -18, tankH + 0.8, -16, 'y', 6) // anode rod hex
+  mechCyl(steel, 1.8, 1.6, 20, tankH + 0.8, 14, 'y', 6) // spare port plug
+
+  // ─── Power-vent assembly (blower + 3″ PVC) ───
+  mechCyl(dark, 14, 1.4, bx, tankH + 0.7, bz, 'y', 32) // mounting pad
+  mechCyl(dark, 10.5, 9, bx, tankH + 1.4 + 4.5, bz, 'y', 32) // blower volute
+  mechCyl(dark, 11.2, 1.2, bx, tankH + 10.4 + 0.6, bz, 'y', 32) // volute lid ring
+  mechCyl(dark, 5.2, 18, bx + 18, tankH + 6, bz, 'x', 20) // motor can
+  mechCyl(steel, 5.7, 1.2, bx + 27.6, tankH + 6, bz, 'x', 20) // motor end bell
+  pushBoxAt(dark, 5, 4, 4, bx - 9, tankH + 8, bz + 4) // pressure switch
+  mechPipe(dark, 0.35, bx - 9, tankH + 8, bz + 4, bx - 4, tankH + 7, bz, 6)
+  mechPipe(pvc, ventR, bx, tankH + 11.6, bz, bx, ventY, bz, 24) // vertical riser
+  mechCyl(dark, ventR + 0.6, 5, bx, tankH + 16, bz, 'y', 24) // rubber coupling
+  mechCyl(steel, ventR + 0.9, 0.9, bx, tankH + 13.7, bz, 'y', 24)
+  mechCyl(steel, ventR + 0.9, 0.9, bx, tankH + 18.3, bz, 'y', 24)
+  mechBall(pvc, ventR + 0.01, bx, ventY, bz) // 90° vent terminal elbow
+  mechPipe(pvc, ventR, bx, ventY, bz, bx, ventY, -ventRun, 24) // horizontal run to the wall
+  mechCyl(pvc, ventR + 3, 0.9, bx, ventY, -ventRun + 3.2, 'z', 28) // wall escutcheon
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: jacket, materialIndex: 0 },
+    { geoms: dark, materialIndex: 1 },
+    { geoms: pvc, materialIndex: 2 },
+    { geoms: brass, materialIndex: 3 },
+    { geoms: red, materialIndex: 4 },
+    { geoms: blue, materialIndex: 5 },
+    { geoms: yellow, materialIndex: 6 },
+    { geoms: label, materialIndex: 7 },
+    { geoms: steel, materialIndex: 8 }
+  ])
+  for (const g of [
+    ...jacket,
+    ...dark,
+    ...pvc,
+    ...brass,
+    ...red,
+    ...blue,
+    ...yellow,
+    ...label,
+    ...steel
+  ]) {
+    g.dispose()
+  }
+  return {
+    geometry,
+    materials: [
+      phong(hex || 'e5e7eb', { shininess: 34 }),
+      phong('16181b', { shininess: 24 }),
+      phong('f1f1ee', { shininess: 30 }),
+      phong('b88a4a', { shininess: 70, specular: new THREE.Color(0x665533) }),
+      phong('d33a2c', { shininess: 40 }),
+      phong('2f6fd0', { shininess: 40 }),
+      phong('f5c400', { shininess: 30 }),
+      phong('f6f7f8', { shininess: 20 }),
+      phong('9aa1a8', { shininess: 80, specular: new THREE.Color(0x777777) })
+    ]
+  }
+}
+
+/**
+ * Lennox Merit ML193UH090XE48C — 93% AFUE, 88,000 BTU/h, 4-ton blower, upflow (Lennox
+ * ML193UHE install instructions 507863-02 + Merit product specs 22J37): cabinet 21″ W × 33″ H ×
+ * 27¾″ D (29¼″ with the 1½″ proud front panel). Basement install stack, bottom→top:
+ * furnace cabinet → cased A-coil (21″ × 20″) → supply plenum → rectangular trunk take-off.
+ * Front = +Z (burner panel over blower panel). RIGHT side (+X): ½″→¾″ gas train with shutoff + drip
+ * leg, 3″ exhaust + 2″ combustion-air PVC (side-vent knockouts), condensate trap + PVC, J-box +
+ * EMT, insulated refrigerant lineset. LEFT side (−X): 16×25×1 side-return filter rack.
+ * Pipes run along −Z to the back wall. One merged mesh.
+ *   WIDTH = 53.34 (21″) · HEIGHT = 83.82 (33″, cabinet only) · DEPTH = 70.49 (27¾″, cabinet only)
+ */
+function buildMl193FurnaceGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const body: THREE.BufferGeometry[] = []
+  const panel: THREE.BufferGeometry[] = []
+  const dark: THREE.BufferGeometry[] = []
+  const galv: THREE.BufferGeometry[] = []
+  const pvc: THREE.BufferGeometry[] = []
+  const iron: THREE.BufferGeometry[] = []
+  const yellow: THREE.BufferGeometry[] = []
+  const filter: THREE.BufferGeometry[] = []
+  const foam: THREE.BufferGeometry[] = []
+  const copper: THREE.BufferGeometry[] = []
+  const label: THREE.BufferGeometry[] = []
+  const steel: THREE.BufferGeometry[] = []
+
+  const W = width
+  const H = height
+  const D = depth
+  const hw = W / 2
+  const hd = D / 2
+  const wallZ = -(hd + 8) // back-wall penetration plane for all pipe runs
+
+  // ─── Cabinet ───
+  pushBox(body, W, H, D, 0, 0, 0)
+  pushBox(steel, W + 0.8, 1.0, D + 0.8, 0, H, 0) // top flange / plate
+  pushBox(dark, W - 1, 1.2, D - 1, 0, 0, 0) // bottom channel shadow
+  // Front panels (proud 1½″): burner panel above, blower panel below
+  const splitY = H * 0.46
+  const pDepth = 4.5
+  const pz = hd + 1.55
+  pushBox(panel, W - 3, H - 1.5 - splitY - 0.4, pDepth, 0, splitY + 0.4, pz)
+  pushBox(panel, W - 3, splitY - 1.5 - 0.6, pDepth, 0, 1.5, pz)
+  pushBox(dark, W - 3, 0.5, pDepth + 0.2, 0, splitY - 0.1, pz) // panel seam
+  const frontZ = hd + 3.85
+  pushBoxAt(dark, 13, 3.4, 0.5, 0, H - 21, frontZ) // brand / rating badge
+  pushBoxAt(steel, 11, 0.7, 0.55, 0, H - 21, frontZ + 0.1)
+  pushBoxAt(dark, 6.2, 2.5, 0.5, -hw + 9, H - 7.5, frontZ) // diagnostic window
+  pushBoxAt(label, 8.5, 11, 0.3, hw - 11, splitY * 0.5 + 1, frontZ - 0.1) // caution label
+  for (const sx of [-1, 1]) {
+    for (const [sy] of [[H - 4.5], [splitY + 3.5], [splitY - 4.2], [4.2]] as [number][]) {
+      mechCyl(steel, 0.55, 0.7, sx * (hw - 3.2), sy, frontZ, 'z', 8)
+    }
+  }
+  // Blower-panel lower louver slots
+  for (let i = 0; i < 5; i++) pushBoxAt(dark, W * 0.5, 0.35, 0.4, 0, 6.5 + i * 1.7, frontZ - 0.05)
+
+  // ─── Cased evaporator coil + supply plenum + trunk take-off ───
+  const coilH = 50.8 // 20″
+  const coilD = 61 // 24″
+  const coilY = H + 1.0
+  const coilZ = -hd + coilD / 2
+  pushBox(galv, W, coilH, coilD, 0, coilY, coilZ)
+  pushBox(galv, W - 3, coilH - 12, 1.3, 0, coilY + 6, coilZ + coilD / 2 + 0.4) // access panel
+  for (const sx of [-1, 1]) {
+    for (const sy of [coilY + 9, coilY + coilH - 9]) {
+      mechCyl(steel, 0.55, 0.7, sx * (hw - 3), sy, coilZ + coilD / 2 + 1.1, 'z', 8)
+    }
+  }
+  const plenumY = coilY + coilH
+  const plenumH = 30
+  pushBox(galv, W, plenumH, coilD, 0, plenumY, coilZ)
+  pushBox(steel, W + 1, 1.2, coilD + 1, 0, plenumY - 0.6, coilZ) // transition flange
+  const trunkW = 41
+  const trunkD = 50
+  const trunkH = 45
+  pushBox(galv, trunkW, trunkH, trunkD, 0, plenumY + plenumH, coilZ)
+  pushBox(steel, trunkW + 4, 3, trunkD + 4, 0, plenumY + plenumH + trunkH, coilZ) // flange → ductwork above
+  pushBox(dark, trunkW - 2, 0.4, trunkD - 2, 0, plenumY + plenumH + trunkH + 3, coilZ) // open duct throat
+
+  // ─── LEFT (−X): side-return filter rack + 16×25×1 filter ───
+  const fLen = 40.6 // 16″
+  const fHgt = 63.5 // 25″
+  const fY = 14
+  const rackD = 10.5
+  pushBox(galv, rackD, fHgt + 4, fLen + 4, -hw - rackD / 2, fY - 2, -2)
+  pushBox(filter, 0.6, fHgt, fLen, -hw - rackD - 0.1, fY, -2)
+  for (let i = 0; i < 15; i++) {
+    pushBox(steel, 0.3, fHgt - 1, 0.25, -hw - rackD - 0.45, fY + 0.5, -2 - fLen / 2 + 1.4 + i * 2.7)
+  }
+  pushBox(steel, 0.8, fHgt + 4, 1.4, -hw - rackD - 0.2, fY - 2, -2 - fLen / 2 - 1.2) // rack lip
+  pushBox(steel, 0.8, fHgt + 4, 1.4, -hw - rackD - 0.2, fY - 2, -2 + fLen / 2 + 1.2)
+
+  // ─── RIGHT (+X): vents, gas train, condensate, electrical, lineset ───
+  const exX = hw + 10
+  // 3″ exhaust (r 4.45) high, 2″ combustion air (r 3.0) below — side-vent knockouts
+  mechPipe(pvc, 4.45, hw, H - 12, 8, exX, H - 12, 8, 20)
+  mechBall(pvc, 4.5, exX, H - 12, 8)
+  mechPipe(pvc, 4.45, exX, H - 12, 8, exX, H - 12, wallZ, 20)
+  mechCyl(pvc, 7.4, 0.9, exX, H - 12, wallZ + 0.4, 'z', 24)
+  mechPipe(pvc, 3.0, hw, H - 27, 28, exX, H - 27, 28, 16)
+  mechBall(pvc, 3.05, exX, H - 27, 28)
+  mechPipe(pvc, 3.0, exX, H - 27, 28, exX, H - 27, wallZ, 16)
+  mechCyl(pvc, 5.2, 0.9, exX, H - 27, wallZ + 0.4, 'z', 20)
+  // Gas: ¾″ black iron — union, ball valve, tee + drip leg, then back to the wall
+  const gy = 30
+  const gx = hw + 12
+  const gz = 15
+  mechPipe(iron, 1.35, hw, gy, gz, gx, gy, gz, 10)
+  mechCyl(iron, 2.2, 3, hw + 3.5, gy, gz, 'x', 14) // union
+  mechCyl(iron, 2.4, 4.5, hw + 8, gy, gz, 'x', 14) // ball-valve body
+  pushBoxAt(yellow, 7.5, 1.4, 1.1, hw + 8, gy + 3.4, gz) // handle (parallel to pipe = open)
+  mechBall(iron, 1.9, gx, gy, gz) // tee
+  mechPipe(iron, 1.35, gx, gy, gz, gx, gy - 13, gz, 10) // sediment drip leg
+  mechCyl(iron, 1.9, 2.4, gx, gy - 14.2, gz, 'y', 12) // cap
+  mechPipe(iron, 1.35, gx, gy, gz, gx, gy, wallZ, 10)
+  mechCyl(steel, 3, 0.7, gx, gy, wallZ + 0.4, 'z', 14)
+  // Condensate: furnace trap (low) + coil secondary drain, ¾″ PVC along the floor to the back
+  pushBox(pvc, 7, 9, 7, hw + 3.5, 2, -22)
+  mechCyl(steel, 1.8, 1.0, hw + 3.5, 11.6, -22, 'y', 10) // trap cap
+  const cdX = hw + 3.5
+  mechPipe(pvc, 1.35, hw, coilY + 5, 18, cdX, coilY + 5, 18, 10) // coil drain out
+  mechPipe(pvc, 1.35, cdX, coilY + 5, 18, cdX, 7, 18, 10) // down the side
+  mechPipe(pvc, 1.35, cdX, 7, 18, cdX, 7, wallZ, 10) // to the back
+  // J-box + EMT riser to the joists
+  pushBoxAt(galv, 10, 10, 6, hw + 3, H - 22, -8)
+  pushBoxAt(steel, 7, 7, 0.6, hw + 6.2, H - 22, -8) // blank cover
+  mechPipe(steel, 1.25, hw + 3, H - 17, -8, hw + 3, 150, -8, 10)
+  mechPipe(steel, 1.25, hw + 3, 150, -8, hw + 3, 150, wallZ, 10)
+  mechCyl(steel, 2.0, 0.6, hw + 3, 150, wallZ + 0.4, 'z', 10)
+  // Refrigerant lineset: insulated ⅞″ suction (black foam) + ⅜″ liquid (copper)
+  const lsY = coilY + 17
+  const lsX = hw + 14
+  mechPipe(foam, 1.9, hw, lsY, 0, lsX, lsY, 0, 12)
+  mechPipe(foam, 1.9, lsX, lsY, 0, lsX, lsY, wallZ, 12)
+  mechPipe(copper, 0.65, hw, lsY + 4, 4, lsX + 0.5, lsY + 4, 4, 8)
+  mechPipe(copper, 0.65, lsX + 0.5, lsY + 4, 4, lsX + 0.5, lsY + 4, wallZ, 8)
+  mechCyl(steel, 3.3, 0.7, lsX, lsY, wallZ + 0.4, 'z', 12)
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: body, materialIndex: 0 },
+    { geoms: panel, materialIndex: 1 },
+    { geoms: dark, materialIndex: 2 },
+    { geoms: galv, materialIndex: 3 },
+    { geoms: pvc, materialIndex: 4 },
+    { geoms: iron, materialIndex: 5 },
+    { geoms: yellow, materialIndex: 6 },
+    { geoms: filter, materialIndex: 7 },
+    { geoms: foam, materialIndex: 8 },
+    { geoms: copper, materialIndex: 9 },
+    { geoms: label, materialIndex: 10 },
+    { geoms: steel, materialIndex: 11 }
+  ])
+  for (const g of [
+    ...body,
+    ...panel,
+    ...dark,
+    ...galv,
+    ...pvc,
+    ...iron,
+    ...yellow,
+    ...filter,
+    ...foam,
+    ...copper,
+    ...label,
+    ...steel
+  ]) {
+    g.dispose()
+  }
+  return {
+    geometry,
+    materials: [
+      phong(hex || 'b9bdc2', { shininess: 26 }),
+      phong('d6d9dd', { shininess: 30 }),
+      phong('15171a', { shininess: 24 }),
+      phong('c7ccd1', { shininess: 40, specular: new THREE.Color(0x555555) }),
+      phong('f1f1ee', { shininess: 30 }),
+      phong('1f2124', { shininess: 24 }),
+      phong('f5c400', { shininess: 30 }),
+      phong('eef2f6', { shininess: 8 }),
+      phong('101214', { shininess: 6 }),
+      phong('b87333', { shininess: 70, specular: new THREE.Color(0x664422) }),
+      phong('f6f7f8', { shininess: 20 }),
+      phong('9aa1a8', { shininess: 80, specular: new THREE.Color(0x777777) })
+    ]
   }
 }
 
@@ -5424,6 +7177,59 @@ function buildTubGeometry(
   waterMat.opacity = 0.5
   waterMat.depthWrite = false
   return { geometry, materials: [shell, waterMat] }
+}
+
+/**
+ * Wall-mount bottle filler: flat plate on the wall (back at z=0), short horizontal arm
+ * reaching −Z, and a spout dropping to y=0. Bbox = WIDTH × HEIGHT × DEPTH.
+ */
+function buildBottleFillerGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const body: THREE.BufferGeometry[] = []
+  const plateD = 2.5
+  const plateH = height * 0.5
+  const armY = height * 0.62
+  const r = Math.min(1.1, width * 0.12)
+  const spoutZ = -(depth - r) // spout centre; outer edge lands on −DEPTH
+
+  // Plate on the wall (top half of the unit) + push-lever on its face
+  pushBox(body, width, plateH, plateD, 0, height - plateH, -plateD / 2)
+  pushBox(body, width * 0.5, 2, 1.2, 0, height - plateH * 0.5, -plateD - 0.6)
+
+  // Arm: plate → spout
+  const armLen = -spoutZ - plateD
+  pushCyl(body, r, armLen, 0, armY, (-plateD + spoutZ) / 2, 'z')
+  // Spout drop to the basin
+  pushCyl(body, r, armY, 0, 0, spoutZ, 'y')
+
+  const geometry = mergeGeometries(body)
+  for (const g of body) g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 90, specular: new THREE.Color(0xffffff) })]
+  }
+}
+
+/** One straight hose / tube segment, centred on the origin along AXIS (x | y | z). */
+function buildHoseGeometry(
+  length: number,
+  dia: number,
+  axis: 'x' | 'y' | 'z',
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const g = new THREE.CylinderGeometry(dia / 2, dia / 2, length, 12)
+  if (axis === 'x') g.rotateZ(Math.PI / 2)
+  if (axis === 'z') g.rotateX(Math.PI / 2)
+  const geometry = mergeGeometries([g])
+  g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 25, specular: new THREE.Color(0x333333) })]
+  }
 }
 
 /** Compact powder-coated chiller with grille, display, and hose stubs. */
@@ -7436,6 +9242,19 @@ function buildRakeGuardGeometry(
  * Same convention as rakeguard: span along X, +X high by DROP; y=0 at low-end bottom rail.
  * IMPORTANT: Item recenters on bbox — saved ypos must be mesh center.
  */
+/** Sloped handrail — single mesh, centerline from (−RUN/2, −RISE/2) to (+RUN/2, +RISE/2). */
+function buildHandrailGeometry(
+  run: number,
+  rise: number,
+  dia: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const len = Math.hypot(run, rise)
+  const g = new THREE.BoxGeometry(len, dia, dia)
+  g.rotateZ(Math.atan2(rise, run))
+  return { geometry: g, materials: [phong(hex || '15181d', { shininess: 60, specular: new THREE.Color(0x777777) })] }
+}
+
 function buildRakeHorizGeometry(
   span: number,
   drop: number,
@@ -8156,6 +9975,45 @@ function buildCounterXGeometry(
   return { geometry, materials: [phong(hex, { shininess: 55, specular: new THREE.Color(0x444444) })] }
 }
 
+/**
+ * Undermount stainless single bowl, one center drain, no divider.
+ * Outer WIDTH × DEPTH (e.g. 27″ × 18″), bowl depth HEIGHT. Rim at Y=HEIGHT.
+ */
+function buildSingleBowlSinkGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const steel: THREE.BufferGeometry[] = []
+  const chrome: THREE.BufferGeometry[] = []
+  const dark: THREE.BufferGeometry[] = []
+  const hw = width / 2
+  const hd = depth / 2
+  const wall = 0.15 // 16-gauge ≈ 1.5 mm
+  const floorT = 0.15
+  const outer = roundedPlanRect(hw, -hd, hd, 1.2)
+  const inner = roundedPlanRect(hw - wall, -hd + wall, hd - wall, 1.0)
+  // basin walls + flat floor
+  steel.push(extrudePlanY(outer, [inner], floorT, height - floorT))
+  steel.push(extrudePlanY(outer, [], 0, floorT))
+  // single drain at the center of the basin
+  pushCyl(chrome, 3.5, 0.35, 0, floorT, 0)
+  pushCyl(dark, 2.5, 0.45, 0, floorT, 0)
+  return {
+    geometry: mergeGeometriesGrouped([
+      { geoms: steel, materialIndex: 0 },
+      { geoms: chrome, materialIndex: 1 },
+      { geoms: dark, materialIndex: 2 }
+    ]),
+    materials: [
+      phong(hex, { shininess: 90, specular: new THREE.Color(0x666666) }),
+      phong('d6dae0', { shininess: 120, specular: new THREE.Color(0xffffff) }),
+      phong('4b5058', { shininess: 10 })
+    ]
+  }
+}
+
 function buildLaundrySinkGeometry(
   openW: number,
   height: number,
@@ -8386,6 +10244,251 @@ function buildFrontLoadGeometry(
       phong('b5bac2', { shininess: 80, specular: new THREE.Color(0xaaaaaa) }),
       phong('1a1c20', { shininess: 10 }),
       phong('7fe7e0', { shininess: 30, emissive: new THREE.Color(0x1e6f6a) })
+    ]
+  }
+}
+
+/**
+ * U-shelf closet. Local origin = center of the CLEAR interior (W × D).
+ * +X and +Z sides are existing walls; shelves line −X, +X, +Z; open aisle runs to −Z (door side).
+ * Shell drawn: west wall (−X) and north wall (−Z) of thickness T, door opening + closed door.
+ */
+function buildClosetUGeometry(
+  W: number,
+  H: number,
+  D: number,
+  hex: string,
+  T: number
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const shell: THREE.BufferGeometry[] = []
+  const wood: THREE.BufferGeometry[] = []
+  const door: THREE.BufferGeometry[] = []
+  const brass: THREE.BufferGeometry[] = []
+  const hw = W / 2
+  const hd = D / 2
+
+  // Shell: west wall + north wall (with opening)
+  pushBox(shell, T, H, D + T, -hw - T / 2, 0, -T / 2)
+  const openW = Math.min(60.96, W - 20)
+  const openH = Math.min(203.2, H - 10)
+  const sideW = (W + T - openW) / 2
+  // north wall (z from −hd−T .. −hd), x from −hw−T .. hw
+  const nz = -hd - T / 2
+  pushBox(shell, sideW, H, T, -hw - T + sideW / 2, 0, nz)
+  pushBox(shell, sideW, H, T, hw - sideW / 2, 0, nz)
+  pushBox(shell, openW, H - openH, T, 0, openH, nz)
+  // Closed door leaf (inset) + handle
+  pushBox(door, openW - 0.6, openH - 0.6, 3.8, 0, 0.3, nz + 0.4)
+  pushCyl(brass, 1.2, 10, -openW / 2 + 6, 100, nz - 3.4, 'y')
+
+  // U shelving
+  const sd = Math.min(26, (W - 30) / 2)
+  const boardT = 2.5
+  const levels = [18, 52, 86, 120, 154, 188, H - boardT]
+  const aisleX0 = -hw + sd
+  const aisleX1 = hw - sd
+  const backZ0 = hd - sd
+  for (const y of levels) {
+    pushBox(wood, sd, boardT, D, -hw + sd / 2, y, 0) // west run
+    pushBox(wood, sd, boardT, D, hw - sd / 2, y, 0) // east run
+    pushBox(wood, aisleX1 - aisleX0, boardT, sd, 0, y, hd - sd / 2) // back run
+  }
+  // Fronts / uprights (read as a U in plan)
+  pushBox(wood, boardT, H, D, aisleX0 - boardT / 2, 0, 0)
+  pushBox(wood, boardT, H, D, aisleX1 + boardT / 2, 0, 0)
+  pushBox(wood, aisleX1 - aisleX0, H, boardT, 0, 0, backZ0 - boardT / 2)
+  // Toe kick on the three runs
+  pushBox(wood, sd, 8, D, -hw + sd / 2, 0, 0)
+  pushBox(wood, sd, 8, D, hw - sd / 2, 0, 0)
+  pushBox(wood, aisleX1 - aisleX0, 8, sd, 0, 0, hd - sd / 2)
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: shell, materialIndex: 0 },
+    { geoms: wood, materialIndex: 1 },
+    { geoms: door, materialIndex: 2 },
+    { geoms: brass, materialIndex: 3 }
+  ])
+  for (const g of [...shell, ...wood, ...door, ...brass]) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong('f1f1ef', { shininess: 8 }),
+      phong(hex || 'd6c3a5', { shininess: 14 }),
+      phong('cfc8bb', { shininess: 20 }),
+      phong('b08d57', { shininess: 80, specular: new THREE.Color(0xffffff) })
+    ]
+  }
+}
+
+/**
+ * Open shelving closet: U-shaped shelf runs only (no shell, no door).
+ * W = N–S width (local X), H = height, D = E–W depth (local Z). Open toward local −Z;
+ * back run at local +Z. Y=0 at floor; Item recenters the bbox.
+ */
+function buildClosetOpenGeometry(
+  W: number,
+  H: number,
+  DN: number,
+  DS: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  // Local −X = north arm (depth DN), local +X = south arm (depth DS); back at local +Z (west wall).
+  const wood: THREE.BufferGeometry[] = []
+  const hw = W / 2
+  const sd = Math.min(26, (W - 30) / 2)
+  const boardT = 2.5
+  const levels = [18, 52, 86, 120, 154, 188, H - boardT]
+  const aisleX0 = -hw + sd
+  const aisleX1 = hw - sd
+  const backZ = DN / 2 // west face (back)
+  const backZ0 = backZ - sd
+  const zN = 0 // north arm center (spans full DN)
+  const zS = backZ - DS / 2 // south arm center
+  for (const y of levels) {
+    pushBox(wood, sd, boardT, DN, -hw + sd / 2, y, zN)
+    pushBox(wood, sd, boardT, DS, hw - sd / 2, y, zS)
+    pushBox(wood, aisleX1 - aisleX0, boardT, sd, 0, y, backZ - sd / 2)
+  }
+  pushBox(wood, boardT, H, DN, aisleX0 - boardT / 2, 0, zN)
+  pushBox(wood, boardT, H, DS, aisleX1 + boardT / 2, 0, zS)
+  pushBox(wood, aisleX1 - aisleX0, H, boardT, 0, 0, backZ0 - boardT / 2)
+  pushBox(wood, sd, 8, DN, -hw + sd / 2, 0, zN)
+  pushBox(wood, sd, 8, DS, hw - sd / 2, 0, zS)
+  pushBox(wood, aisleX1 - aisleX0, 8, sd, 0, 0, backZ - sd / 2)
+
+  const geometry = mergeGeometriesGrouped([{ geoms: wood, materialIndex: 0 }])
+  for (const g of wood) g.dispose()
+  return { geometry, materials: [phong(hex || 'd6c3a5', { shininess: 14 })] }
+}
+
+/**
+ * Solid straight flight with top landing and an open-side guard (−Z).
+ * Local +X = toward the top landing (flight descends toward −X). Y=0 at the lower floor.
+ * Lowest tread top = RISE; landing top = RISERS × RISE. Treads = RISERS−1.
+ */
+function buildStairFlightGeometry(
+  width: number,
+  risers: number,
+  rise: number,
+  tread: number,
+  landing: number,
+  hex: string,
+  guardH: number = 91.44
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const body: THREE.BufferGeometry[] = []
+  const rail: THREE.BufferGeometry[] = []
+  const treads = risers - 1
+  const runLen = treads * tread
+  const total = runLen + landing
+  const topH = risers * rise
+  const halfW = width / 2
+  const rz = -halfW + 2.5
+  const post = 4.5
+
+  for (let j = 1; j <= treads; j++) pushBox(body, tread, j * rise, width, (j - 0.5) * tread, 0, 0)
+  pushBox(body, landing, topH, width, runLen + landing / 2, 0, 0)
+
+  const surfaceAt = (x: number) => (x <= runLen ? Math.max(1, Math.ceil(x / tread)) * rise : topH)
+  const noseAt = (x: number) => (x <= runLen ? rise + x * (rise / tread) : topH)
+  if (guardH > 0) {
+    const postXs = [3, runLen * 0.5, runLen, total - 3]
+    for (const x of postXs) {
+      const base = surfaceAt(x)
+      const top = noseAt(x) + guardH
+      pushBox(rail, post, top - base, post, x, base, rz)
+    }
+    const addRail = (x0: number, y0: number, x1: number, y1: number) => {
+      const len = Math.hypot(x1 - x0, y1 - y0)
+      const g = new THREE.BoxGeometry(len, post, post)
+      g.rotateZ(Math.atan2(y1 - y0, x1 - x0))
+      g.translate((x0 + x1) / 2, (y0 + y1) / 2, rz)
+      rail.push(g)
+    }
+    for (const f of [1, 0.66, 0.33]) {
+      const drop = guardH * (1 - f)
+      addRail(0, rise + guardH - drop, runLen, topH + guardH - drop)
+      addRail(runLen, topH + guardH - drop, total, topH + guardH - drop)
+    }
+  }
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: body, materialIndex: 0 },
+    { geoms: rail, materialIndex: 1 }
+  ])
+  for (const g of [...body, ...rail]) g.dispose()
+  return {
+    geometry,
+    materials: [
+      phong(hex || '9ca3af', { shininess: 6 }),
+      phong('15181d', { shininess: 60, specular: new THREE.Color(0x777777) })
+    ]
+  }
+}
+
+/**
+ * Floor-recessed cold plunge. Y=0 = finished floor; liner/water below; coping ring 2 cm proud.
+ * Clear interior = WIDTH−11 × DEPTH−11. Chiller hose ports on the +X wall above the water line.
+ */
+function buildPlungePitGeometry(
+  width: number,
+  pitDepth: number,
+  depth: number,
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const liner: THREE.BufferGeometry[] = []
+  const coping: THREE.BufferGeometry[] = []
+  const water: THREE.BufferGeometry[] = []
+  const metal: THREE.BufferGeometry[] = []
+  const ring = 5.5
+  const lt = 3
+  const copH = 2
+  const hw = width / 2
+  const hd = depth / 2
+  const innerW = width - ring * 2
+  const innerD = depth - ring * 2
+  const outerW = innerW + lt * 2
+  const outerD = innerD + lt * 2
+  const waterTop = -15
+
+  // Coping ring (proud of floor)
+  pushBox(coping, width, copH, ring, 0, 0, -hd + ring / 2)
+  pushBox(coping, width, copH, ring, 0, 0, hd - ring / 2)
+  pushBox(coping, ring, copH, depth - ring * 2, -hw + ring / 2, 0, 0)
+  pushBox(coping, ring, copH, depth - ring * 2, hw - ring / 2, 0, 0)
+
+  // Liner: floor + 4 walls down to −pitDepth
+  const wallH = pitDepth - lt
+  pushBox(liner, outerW, lt, outerD, 0, -pitDepth, 0)
+  pushBox(liner, outerW, wallH, lt, 0, -pitDepth + lt, -outerD / 2 + lt / 2)
+  pushBox(liner, outerW, wallH, lt, 0, -pitDepth + lt, outerD / 2 - lt / 2)
+  pushBox(liner, lt, wallH, innerD, -outerW / 2 + lt / 2, -pitDepth + lt, 0)
+  pushBox(liner, lt, wallH, innerD, outerW / 2 - lt / 2, -pitDepth + lt, 0)
+
+  // Water
+  pushBox(water, innerW - 0.4, waterTop - (-pitDepth + lt), innerD - 0.4, 0, -pitDepth + lt, 0)
+
+  // Drain + chiller ports (pump + return on +X wall, above waterline)
+  pushCyl(metal, 4.2, 0.6, -innerW * 0.25, -pitDepth + lt, innerD * 0.25, 'y')
+  for (const dz of [-11, 11]) pushCyl(metal, 2.4, 3.4, innerW / 2 - 1.2, -8, dz, 'x')
+
+  const geometry = mergeGeometriesGrouped([
+    { geoms: liner, materialIndex: 0 },
+    { geoms: coping, materialIndex: 1 },
+    { geoms: water, materialIndex: 2 },
+    { geoms: metal, materialIndex: 3 }
+  ])
+  for (const g of [...liner, ...coping, ...water, ...metal]) g.dispose()
+  const waterMat = phong('38bdf8', { shininess: 90, specular: new THREE.Color(0xa5f3fc) })
+  waterMat.transparent = true
+  waterMat.opacity = 0.55
+  waterMat.depthWrite = false
+  return {
+    geometry,
+    materials: [
+      phong(hex || '2b2f36', { shininess: 30, specular: new THREE.Color(0x555555), side: THREE.DoubleSide }),
+      phong('e7e5e4', { shininess: 50, specular: new THREE.Color(0x888888) }),
+      waterMat,
+      phong('b5bac2', { shininess: 80, specular: new THREE.Color(0xaaaaaa) })
     ]
   }
 }

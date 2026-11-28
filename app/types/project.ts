@@ -90,6 +90,13 @@ export interface FloorFinishSpec {
    * room detection only finds closed wall cycles, so area labels alone never get a mesh.
    */
   rectCm?: FloorFinishRectCm
+  /**
+   * Optional closed floor outline in plan cm (x, z). Use for bays with angled walls
+   * (e.g. a chamfered corner) so the finish stops at the wall. Takes precedence over rectCm.
+   */
+  polyCm?: { x: number; z: number }[]
+  /** Optional Y offset (cm) for this patch — negative = sunken floor (e.g. turf below gym). */
+  elevationCm?: number
 }
 
 /** How an inch value was derived (ft+in sum) — audit trail, not a second length field. */

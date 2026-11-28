@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '..'),
 
+  // Hide the Next.js "N" dev badge (it sat on top of the toolbar)
+  devIndicators: false,
+
   eslint: {
     ignoreDuringBuilds: true
   },

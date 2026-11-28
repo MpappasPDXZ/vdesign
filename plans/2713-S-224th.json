@@ -26,16 +26,12 @@
             "y": 1259.84
           },
           "c5ca7e67-1ba1-ff3c-e874-9ff92f059799": {
-            "x": 655.32,
-            "y": 1115.568
+            "x": 774.6999999999999,
+            "y": 883.9200000000001
           },
           "25b32241-9042-6d2d-3ba8-f98015275103": {
-            "x": 655.32,
-            "y": 1259.84
-          },
-          "aa5941c8-ae39-eefa-3f51-442327f2bc8d": {
             "x": 655.3199999999999,
-            "y": 1158.2400000000002
+            "y": 1259.84
           },
           "5b7f8fef-7ff6-f518-b4f5-8d5d47a1ef4e": {
             "x": 2164.08,
@@ -66,11 +62,11 @@
             "y": 1259.8400000000001
           },
           "e6b99746-0263-eabc-58be-f29b1a172421": {
-            "x": 731.52,
+            "x": 767.0799999999999,
             "y": 1158.2400000000002
           },
           "020fb58f-5fca-f1e8-3303-fabf0bfd5aa7": {
-            "x": 731.52,
+            "x": 767.0799999999999,
             "y": 1259.8400000000001
           },
           "d14d8b99-9c91-0831-4dad-2f3bfa99bb28": {
@@ -78,16 +74,16 @@
             "y": 1259.8400000000001
           },
           "4ab89d0a-3789-271b-e950-25fd767a9545": {
-            "x": 1673.352,
+            "x": 1636.014,
             "y": 1259.8400000000001
           },
           "7bb61996-b43b-d942-8c36-0e797b36c233": {
-            "x": 1674.368,
-            "y": 953.008
+            "x": 1637.03,
+            "y": 1005.84
           },
           "90f12ac3-c639-8313-b327-89a808d673e3": {
-            "x": 1634.744,
-            "y": 883.9200000000001
+            "x": 1515.11,
+            "y": 883.92
           },
           "96f30721-fe3f-638c-2c6f-f8bd8dfb8ed1": {
             "x": 1366.52,
@@ -138,7 +134,7 @@
             "y": 718.312
           },
           "e208e17c-d517-fc79-c798-14bbe612d5cd": {
-            "x": 1674.368,
+            "x": 1637.03,
             "y": 1288.288
           },
           "b6de0543-00a4-d20c-a702-38dff56eccb1": {
@@ -204,6 +200,30 @@
           "2a4adf06-9c2e-4799-818b-1606c737584f": {
             "x": 756.9200000000001,
             "y": 886.97
+          },
+          "de21855d-8eee-7657-ba0a-7b349806ba10": {
+            "x": 655.3199999999999,
+            "y": 1158.24
+          },
+          "6a86ead8-a638-c3b1-a0b2-8cf0ca354694": {
+            "x": 655.3199999999999,
+            "y": 1158.2400000000002
+          },
+          "503e1194-3640-2cb5-7142-d55cd4bf940b": {
+            "x": 774.6999999999999,
+            "y": 1045.21
+          },
+          "67e56500-f115-18fa-3612-8baf4f790b7a": {
+            "x": 655.3199999999999,
+            "y": 1045.21
+          },
+          "b602c0ee-871f-88ff-fb46-11052fbaaef7": {
+            "x": 767.4511242234805,
+            "y": 1045.21
+          },
+          "af89438d-73bc-4421-aad0-e584a2e6e0b2": {
+            "x": 1074.76,
+            "y": 1186
           }
         },
         "walls": [
@@ -221,10 +241,11 @@
               "scale": 0
             },
             "thickness": 20.32,
-            "height": 335,
+            "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #1 turf north, exterior wall"
+            "name": "basement #1 turf north, exterior wall",
+            "num": 1
           },
           {
             "corner1": "b6de0543-00a4-d20c-a702-38dff56eccb1",
@@ -243,7 +264,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #2 bedroom north (36×54 CST · window well)"
+            "name": "basement #2 bedroom north (36×54 CST · window well)",
+            "num": 2
           },
           {
             "corner1": "285b15c9-f845-b1d7-51cb-f2a17aa9faa5",
@@ -262,7 +284,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #3 off W2, exterior wall"
+            "name": "basement #3 off W2, exterior wall",
+            "num": 3
           },
           {
             "corner1": "285b15c9-f845-b1d7-51cb-f2a17aa9faa5",
@@ -281,7 +304,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #4 wet bar north (108×26 FXD · 6\" from top)"
+            "name": "basement #4 wet bar north (108×26 FXD · 6\" from top)",
+            "num": 4
           },
           {
             "corner1": "cb4966f6-c15d-5925-210d-7276962e2792",
@@ -300,7 +324,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #5 off W4, exterior wall"
+            "name": "basement #5 off W4, exterior wall",
+            "num": 5
           },
           {
             "corner1": "f359fe32-b5bf-894b-6c7d-25c610c9c603",
@@ -319,7 +344,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #6 off W5, exterior wall"
+            "name": "basement #6 off W5, exterior wall",
+            "num": 6
           },
           {
             "corner1": "db0074be-e73c-2fd3-3e5e-061e0bfff703",
@@ -338,7 +364,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #7 theatre east (108×41 FXD · 6\" from top)"
+            "name": "basement #7 theatre east (108×41 FXD · 6\" from top)",
+            "num": 7
           },
           {
             "corner1": "5b7f8fef-7ff6-f518-b4f5-8d5d47a1ef4e",
@@ -357,7 +384,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #8 off W7, exterior wall"
+            "name": "basement #8 off W7, exterior wall",
+            "num": 8
           },
           {
             "corner1": "59961c22-6ef9-e399-5ff8-2ef6a619d82e",
@@ -376,7 +404,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #9 off W8, exterior wall"
+            "name": "basement #9 off W8, exterior wall",
+            "num": 9
           },
           {
             "corner1": "70996b10-0696-f72f-a369-e939afee8b14",
@@ -395,7 +424,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #10 off W9, exterior wall"
+            "name": "basement #10 off W9, exterior wall",
+            "num": 10
           },
           {
             "corner1": "66210fe2-a6bd-7732-9c1f-535edf107cdb",
@@ -414,7 +444,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #11"
+            "name": "basement #11",
+            "num": 11
           },
           {
             "corner1": "ea55b1ab-aa57-c6e5-4147-289f5088b9de",
@@ -433,7 +464,8 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #12"
+            "name": "basement #12",
+            "num": 12
           },
           {
             "corner1": "25b32241-9042-6d2d-3ba8-f98015275103",
@@ -449,10 +481,11 @@
               "scale": 0
             },
             "thickness": 20.32,
-            "height": 335,
+            "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #13 south turf, exterior wall"
+            "name": "basement #13 south turf, exterior wall",
+            "num": 13
           },
           {
             "corner1": "b58e2ef2-40cb-4ea6-aa1a-7d3cc3ff0bd1",
@@ -468,10 +501,11 @@
               "scale": 0
             },
             "thickness": 30.48,
-            "height": 335,
+            "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #14 west, exterior wall"
+            "name": "basement #14 west, exterior wall",
+            "num": 14
           },
           {
             "corner1": "55a058a0-3dc5-4a13-bc62-c49cfa2a3785",
@@ -487,14 +521,15 @@
               "scale": 0
             },
             "thickness": 30.48,
-            "height": 335,
+            "height": 274.32,
             "wallType": "concrete",
             "exposure": "interior",
-            "name": "basement #15 party wall, interior"
+            "name": "basement #15 party wall, interior",
+            "num": 15
           },
           {
             "corner1": "25b32241-9042-6d2d-3ba8-f98015275103",
-            "corner2": "c5ca7e67-1ba1-ff3c-e874-9ff92f059799",
+            "corner2": "de21855d-8eee-7657-ba0a-7b349806ba10",
             "frontTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
               "stretch": true,
@@ -505,28 +540,12 @@
               "stretch": true,
               "scale": 0
             },
-            "thickness": 10,
-            "height": 335,
+            "thickness": 9.999979999999999,
+            "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
-          },
-          {
-            "corner1": "c5ca7e67-1ba1-ff3c-e874-9ff92f059799",
-            "corner2": "25b32241-9042-6d2d-3ba8-f98015275103",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 10,
-            "height": 335,
-            "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "name": "wall #17",
+            "num": 17
           },
           {
             "corner1": "ec8daf00-cd15-396b-720c-7ca7ee2d7ca2",
@@ -545,34 +564,16 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #18"
-          },
-          {
-            "corner1": "4c68b564-1b1e-cd1f-5ccf-237f8bbd8ce2",
-            "corner2": "d14d8b99-9c91-0831-4dad-2f3bfa99bb28",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 20.32,
-            "height": 274.32,
-            "wallType": "concrete",
-            "exposure": "exterior",
-            "name": "basement #19"
+            "name": "basement #18",
+            "num": 18
           },
           {
             "corner1": "020fb58f-5fca-f1e8-3303-fabf0bfd5aa7",
             "corner2": "e6b99746-0263-eabc-58be-f29b1a172421",
             "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
             },
             "backTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
@@ -583,15 +584,36 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #20"
+            "name": "basement #20",
+            "num": 20
           },
           {
             "corner1": "e6b99746-0263-eabc-58be-f29b1a172421",
-            "corner2": "aa5941c8-ae39-eefa-3f51-442327f2bc8d",
+            "corner2": "6a86ead8-a638-c3b1-a0b2-8cf0ca354694",
             "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "backTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "thickness": 9.999979999999999,
+            "height": 274.32,
+            "wallType": "generic",
+            "exposure": "exterior",
+            "name": "basement #21",
+            "num": 21
+          },
+          {
+            "corner1": "d14d8b99-9c91-0831-4dad-2f3bfa99bb28",
+            "corner2": "020fb58f-5fca-f1e8-3303-fabf0bfd5aa7",
+            "frontTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
             },
             "backTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
@@ -602,25 +624,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #21"
-          },
-          {
-            "corner1": "d14d8b99-9c91-0831-4dad-2f3bfa99bb28",
-            "corner2": "020fb58f-5fca-f1e8-3303-fabf0bfd5aa7",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 10,
-            "height": 274.32,
-            "wallType": "generic",
-            "exposure": "exterior"
+            "name": "wall #22",
+            "num": 22
           },
           {
             "corner1": "c26cefc4-4efe-a97b-905c-eb016f99fc2a",
@@ -639,7 +644,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #25"
+            "name": "basement #25",
+            "num": 23
           },
           {
             "corner1": "d14d8b99-9c91-0831-4dad-2f3bfa99bb28",
@@ -658,7 +664,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #27"
+            "name": "basement #27",
+            "num": 24
           },
           {
             "corner1": "e208e17c-d517-fc79-c798-14bbe612d5cd",
@@ -677,7 +684,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #27"
+            "name": "basement #27",
+            "num": 25
           },
           {
             "corner1": "90f12ac3-c639-8313-b327-89a808d673e3",
@@ -695,7 +703,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 26
           },
           {
             "corner1": "96f30721-fe3f-638c-2c6f-f8bd8dfb8ed1",
@@ -713,7 +722,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 27
           },
           {
             "corner1": "96f30721-fe3f-638c-2c6f-f8bd8dfb8ed1",
@@ -731,7 +741,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 28
           },
           {
             "corner1": "3057bf33-6ee0-b143-281b-ea22a7734057",
@@ -749,7 +760,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 29
           },
           {
             "corner1": "3057bf33-6ee0-b143-281b-ea22a7734057",
@@ -767,7 +779,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 30
           },
           {
             "corner1": "3057bf33-6ee0-b143-281b-ea22a7734057",
@@ -786,7 +799,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #33"
+            "name": "basement #33",
+            "num": 31
           },
           {
             "corner1": "a221b684-4f82-73d4-007d-b22d5c1da26a",
@@ -804,7 +818,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 32
           },
           {
             "corner1": "052492d7-f027-9f92-c4d1-4bb6491a0074",
@@ -823,33 +838,16 @@
             "height": 274.32,
             "wallType": "concrete",
             "exposure": "exterior",
-            "name": "basement #33 stair east (47×41 FXD · middle flight · 6\" from top)"
+            "name": "basement #33 stair east (47×41 FXD · middle flight · 6\" from top)",
+            "num": 33
           },
           {
-            "corner1": "0ffbbff9-ffc4-52cc-4ef9-e5aea67cde45",
+            "corner1": "503e1194-3640-2cb5-7142-d55cd4bf940b",
             "corner2": "c5ca7e67-1ba1-ff3c-e874-9ff92f059799",
             "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 10,
-            "height": 335,
-            "wallType": "generic",
-            "exposure": "exterior"
-          },
-          {
-            "corner1": "2a4adf06-9c2e-4799-818b-1606c737584f",
-            "corner2": "46b8a915-8a14-6c07-6380-5f2a00e5e9fb",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
             },
             "backTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
@@ -860,7 +858,28 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #38 bath south (east of void)"
+            "name": "wall #34",
+            "num": 34
+          },
+          {
+            "corner1": "2a4adf06-9c2e-4799-818b-1606c737584f",
+            "corner2": "46b8a915-8a14-6c07-6380-5f2a00e5e9fb",
+            "frontTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "backTexture": {
+              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
+              "stretch": true,
+              "scale": 0
+            },
+            "thickness": 9.999979999999999,
+            "height": 274.32,
+            "wallType": "generic",
+            "exposure": "exterior",
+            "name": "basement #38 bath south (east of void)",
+            "num": 35
           },
           {
             "corner1": "46b8a915-8a14-6c07-6380-5f2a00e5e9fb",
@@ -879,7 +898,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #39"
+            "name": "basement #39",
+            "num": 36
           },
           {
             "corner1": "1053f1e1-697f-1b0e-790c-cb6917f736e9",
@@ -895,9 +915,10 @@
               "scale": 0
             },
             "thickness": 10,
-            "height": 335,
+            "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 37
           },
           {
             "corner1": "6dda722d-aa9a-dea6-650b-097f9139afd3",
@@ -916,7 +937,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #42"
+            "name": "basement #42",
+            "num": 38
           },
           {
             "corner1": "6dda722d-aa9a-dea6-650b-097f9139afd3",
@@ -935,7 +957,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #43"
+            "name": "basement #43",
+            "num": 39
           },
           {
             "corner1": "60ad8497-1bfd-b258-0041-d7321b448473",
@@ -951,10 +974,11 @@
               "scale": 0
             },
             "thickness": 10,
-            "height": 335,
+            "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #44 bath west (to void)"
+            "name": "basement #44 bath west (to void)",
+            "num": 40
           },
           {
             "corner1": "0ffbbff9-ffc4-52cc-4ef9-e5aea67cde45",
@@ -973,7 +997,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "bath void north (shower south)"
+            "name": "bath void north (shower south)",
+            "num": 41
           },
           {
             "corner1": "eaaeefa7-d24b-4218-81e8-cd585e2038c8",
@@ -992,7 +1017,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "bath void east"
+            "name": "bath void east",
+            "num": 42
           },
           {
             "corner1": "b7845946-bd70-13fa-0488-ba5659730179",
@@ -1011,7 +1037,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "bath void south"
+            "name": "bath void south",
+            "num": 43
           },
           {
             "corner1": "cb0c50bc-d369-fec4-3184-d858def634ad",
@@ -1030,7 +1057,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #45"
+            "name": "basement #45",
+            "num": 44
           },
           {
             "corner1": "cca08613-b314-0be8-a03e-e9f9ef917f97",
@@ -1048,7 +1076,8 @@
             "thickness": 10,
             "height": 274.32,
             "wallType": "generic",
-            "exposure": "exterior"
+            "exposure": "exterior",
+            "num": 45
           },
           {
             "corner1": "ca4ab742-c1f1-62e7-850a-bf2f810d4597",
@@ -1067,7 +1096,8 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #46"
+            "name": "basement #46",
+            "num": 46
           },
           {
             "corner1": "4ab89d0a-3789-271b-e950-25fd767a9545",
@@ -1086,26 +1116,28 @@
             "height": 274.32,
             "wallType": "partition",
             "exposure": "interior",
-            "name": "gym SE closer"
+            "name": "gym SE closer",
+            "num": 47
           },
           {
-            "corner1": "aa5941c8-ae39-eefa-3f51-442327f2bc8d",
-            "corner2": "b7845946-bd70-13fa-0488-ba5659730179",
+            "corner1": "de21855d-8eee-7657-ba0a-7b349806ba10",
+            "corner2": "67e56500-f115-18fa-3612-8baf4f790b7a",
             "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
             },
             "backTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
               "stretch": true,
               "scale": 0
             },
-            "thickness": 10,
-            "height": 335,
+            "thickness": 9.999979999999999,
+            "height": 274.32,
             "wallType": "partition",
             "exposure": "interior",
-            "name": "recovery west closer"
+            "name": "recovery west closer",
+            "num": 48
           },
           {
             "corner1": "32ab4f2e-5ef5-404b-8806-98a2f20b30f7",
@@ -1124,15 +1156,16 @@
             "height": 274.32,
             "wallType": "wood",
             "exposure": "interior",
-            "name": "gym north opening west jamb"
+            "name": "gym north opening west jamb",
+            "num": 49
           },
           {
             "corner1": "32ab4f2e-5ef5-404b-8806-98a2f20b30f7",
             "corner2": "90f12ac3-c639-8313-b327-89a808d673e3",
             "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
             },
             "backTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
@@ -1143,22 +1176,83 @@
             "height": 274.32,
             "wallType": "generic",
             "exposure": "exterior",
-            "name": "basement #25 (E)"
+            "name": "basement #25 (E)",
+            "num": 50
+          },
+          {
+            "corner1": "67e56500-f115-18fa-3612-8baf4f790b7a",
+            "corner2": "b602c0ee-871f-88ff-fb46-11052fbaaef7",
+            "frontTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "backTexture": {
+              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
+              "stretch": true,
+              "scale": 0
+            },
+            "thickness": 9.999979999999999,
+            "height": 335,
+            "wallType": "generic",
+            "exposure": "exterior",
+            "name": "wall #51",
+            "num": 51
+          },
+          {
+            "corner1": "0ffbbff9-ffc4-52cc-4ef9-e5aea67cde45",
+            "corner2": "b7845946-bd70-13fa-0488-ba5659730179",
+            "frontTexture": {
+              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
+              "stretch": true,
+              "scale": 0
+            },
+            "backTexture": {
+              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
+              "stretch": true,
+              "scale": 0
+            },
+            "thickness": 10,
+            "height": 274.32,
+            "wallType": "generic",
+            "exposure": "exterior",
+            "name": "bath void west",
+            "num": 52
+          },
+          {
+            "corner1": "d14d8b99-9c91-0831-4dad-2f3bfa99bb28",
+            "corner2": "af89438d-73bc-4421-aad0-e584a2e6e0b2",
+            "frontTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "backTexture": {
+              "url": "/models/textures/woodland-honey-acoustic-panel.jpg",
+              "stretch": false,
+              "scale": 140
+            },
+            "thickness": 10,
+            "height": 274.32,
+            "wallType": "generic",
+            "exposure": "exterior",
+            "name": "cabinet west wall (Nuvio hoses)",
+            "num": 53
           }
         ],
         "wallTextures": [],
         "floorTextures": {},
         "newFloorTextures": {
-          "0ffbbff9-ffc4-52cc-4ef9-e5aea67cde45,1053f1e1-697f-1b0e-790c-cb6917f736e9,25b32241-9042-6d2d-3ba8-f98015275103,55a058a0-3dc5-4a13-bc62-c49cfa2a3785,60ad8497-1bfd-b258-0041-d7321b448473,b58e2ef2-40cb-4ea6-aa1a-7d3cc3ff0bd1,c364b18d-631c-4ec7-b17a-7ebbdc893db8,c5ca7e67-1ba1-ff3c-e874-9ff92f059799": {
-            "url": "/models/textures/turf-field.png",
-            "scale": 80
-          },
           "3057bf33-6ee0-b143-281b-ea22a7734057,59961c22-6ef9-e399-5ff8-2ef6a619d82e,5b7f8fef-7ff6-f518-b4f5-8d5d47a1ef4e,66210fe2-a6bd-7732-9c1f-535edf107cdb,70996b10-0696-f72f-a369-e939afee8b14,8f659c92-5114-56b9-47e4-d3ceb52400ea,96f30721-fe3f-638c-2c6f-f8bd8dfb8ed1,ea55b1ab-aa57-c6e5-4147-289f5088b9de,ec8daf00-cd15-396b-720c-7ca7ee2d7ca2": {
             "url": "/models/textures/concrete-storage.png",
             "scale": 100
           },
           "0ffbbff9-ffc4-52cc-4ef9-e5aea67cde45,2a4adf06-9c2e-4799-818b-1606c737584f,46b8a915-8a14-6c07-6380-5f2a00e5e9fb,60ad8497-1bfd-b258-0041-d7321b448473,6dda722d-aa9a-dea6-650b-097f9139afd3,eaaeefa7-d24b-4218-81e8-cd585e2038c8": {
-            "url": "/models/textures/tile-bath-nyc-charcoal.png",
+            "url": "/models/textures/tile-bath-light.png",
+            "scale": 60
+          },
+          "1053f1e1-697f-1b0e-790c-cb6917f736e9,60ad8497-1bfd-b258-0041-d7321b448473,6dda722d-aa9a-dea6-650b-097f9139afd3,cca08613-b314-0be8-a03e-e9f9ef917f97": {
+            "url": "/models/textures/oak-whitewash-wide.png",
             "scale": 90
           }
         }
@@ -1167,17 +1261,17 @@
         {
           "item_name": "Gym entrance",
           "item_type": 7,
-          "model_url": "procedural:box:76.20:203.20:20.32:64748b",
-          "xpos": 1651.9810549391639,
+          "model_url": "procedural:box:121.92:203.20:20.32:64748b:0.05",
+          "xpos": 1576.07,
           "ypos": 101.6,
-          "zpos": 920.0033693298477,
-          "rotation": -1.0500679353878255,
+          "zpos": 944.88,
+          "rotation": -0.7853981633974493,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "Gym entrance — mid-span W28 chamfer; 30×80"
+          "description": "Gym entrance — NE chamfer · 4068 pair (48×80) · double doors swing INTO gym"
         },
         {
           "item_name": "Utilities/Storage entrance",
@@ -1212,17 +1306,17 @@
         {
           "item_name": "Turf entrance",
           "item_type": 7,
-          "model_url": "procedural:box:91.44:203.20:20.32:16a34a",
-          "xpos": 653.3244132350316,
+          "model_url": "procedural:entrydbl:121.92:203.2:20.32:0a0a0a",
+          "xpos": 774.6999999999999,
           "ypos": 101.6,
-          "zpos": 1007.2575925304851,
-          "rotation": -1.5707963267948966,
+          "zpos": 964.565,
+          "rotation": 1.5707963267948966,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "Turf entrance — W37; 36×80"
+          "description": "Turf entrance — 48\" pair centered on wall #34, opens west→east into gym"
         },
         {
           "item_name": "Bathroom entrance",
@@ -1285,25 +1379,10 @@
           "description": "Island light countertop — seating for 8"
         },
         {
-          "item_name": "Blazzed HD1-S Smith Machine",
-          "item_type": 8,
-          "model_url": "procedural:smith:179.07:228.60:175.26:1f2937",
-          "xpos": 1247.775,
-          "ypos": 114.3,
-          "zpos": 981.7099999999999,
-          "rotation": 0,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": true,
-          "description": "Blazzed HD1-S dimensional — uprights, smith bar/guides, dual stacks, lat seat; 70.5×90×69\"; 36\" door aisle"
-        },
-        {
           "item_name": "Jordan Strength DB/KB Rack",
           "item_type": 8,
           "model_url": "procedural:dbrack:136.42:110.08:80.75:0a0a0a",
-          "xpos": 1456.3200000000002,
+          "xpos": 1401.202,
           "ypos": 55.04,
           "zpos": 934.455,
           "rotation": 0,
@@ -1318,8 +1397,8 @@
           "item_name": "Peloton Tread",
           "item_type": 8,
           "model_url": "procedural:tread:172.72:157.48:83.82:1a1a1a",
-          "xpos": 1578.667,
-          "ypos": 78.74,
+          "xpos": 1541.329,
+          "ypos": 79.13999786376954,
           "zpos": 1164.139,
           "rotation": -0.7853981633974483,
           "scale_x": 1,
@@ -1333,8 +1412,8 @@
           "item_name": "Dynamic Bellagio 3-Person IR Sauna",
           "item_type": 8,
           "model_url": "procedural:sauna:152.40:190.50:111.76:c4a574",
-          "xpos": 817.88,
-          "ypos": 95.25,
+          "xpos": 853.44,
+          "ypos": 95.65,
           "zpos": 1198.9599999999998,
           "rotation": 3.141592653589793,
           "scale_x": 1,
@@ -1343,21 +1422,6 @@
           "fixed": false,
           "resizable": true,
           "description": "Dynamic Bellagio DYN-6306-02 — 60×44×75 hemlock · SW corner W20/W22 · door faces into recovery"
-        },
-        {
-          "item_name": "Recovery tub",
-          "item_type": 8,
-          "model_url": "procedural:tub:152.40:45.72:76.20:e8e8ea",
-          "xpos": 972.82,
-          "ypos": 22.86,
-          "zpos": 1216.74,
-          "rotation": 3.141592653589793,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": true,
-          "description": "Standard 60×30 tub · long axis E–W on W22→W19 · east of sauna"
         },
         {
           "item_name": "HF Rack 72763 — south 2 shelf 1",
@@ -1514,7 +1578,7 @@
           "item_type": 8,
           "model_url": "procedural:box:91.44:10.00:121.92:3a3b40",
           "xpos": 706.04,
-          "ypos": 0,
+          "ypos": 5.4,
           "zpos": 784.27,
           "rotation": 0,
           "scale_x": 1,
@@ -1529,7 +1593,7 @@
           "item_type": 8,
           "model_url": "procedural:box:91.44:8.00:6.00:0a0a0b",
           "xpos": 706.04,
-          "ypos": 0,
+          "ypos": 4.4,
           "zpos": 842.23,
           "rotation": 0,
           "scale_x": 1,
@@ -1544,7 +1608,7 @@
           "item_type": 8,
           "model_url": "procedural:box:2.00:210.00:107.92:94a3b8:0.4",
           "xpos": 749.76,
-          "ypos": 18,
+          "ypos": 105.4,
           "zpos": 784.27,
           "rotation": 0,
           "scale_x": 1,
@@ -1574,7 +1638,7 @@
           "item_type": 8,
           "model_url": "procedural:box:3.00:210.00:3.00:0a0a0b",
           "xpos": 749.76,
-          "ypos": 18,
+          "ypos": 105.4,
           "zpos": 837.23,
           "rotation": 0,
           "scale_x": 1,
@@ -1619,7 +1683,7 @@
           "item_type": 8,
           "model_url": "procedural:box:40.00:42.00:30.00:6b4f2a",
           "xpos": 682.32,
-          "ypos": 0,
+          "ypos": 21.4,
           "zpos": 817.23,
           "rotation": 0,
           "scale_x": 1,
@@ -1634,7 +1698,7 @@
           "item_type": 8,
           "model_url": "procedural:highline:45.72:79.06:74.45:f7f7f5",
           "xpos": 797.78,
-          "ypos": 39.53,
+          "ypos": 39.89824905395508,
           "zpos": 851.775,
           "rotation": 0,
           "scale_x": 1,
@@ -1649,7 +1713,7 @@
           "item_type": 8,
           "model_url": "procedural:vanity:124.92:105.0:58.88:0a0a0b",
           "xpos": 905.59,
-          "ypos": 0,
+          "ypos": 36.699999237060545,
           "zpos": 854.03,
           "rotation": 0,
           "scale_x": 1,
@@ -1814,7 +1878,7 @@
           "item_type": 8,
           "model_url": "procedural:box:97.60:1.50:29.02:111827",
           "xpos": 706.12,
-          "ypos": 0,
+          "ypos": 1.15,
           "zpos": 870.46,
           "rotation": 0,
           "scale_x": 1,
@@ -1948,8 +2012,8 @@
           "item_name": "Wall Bat Rack (W17 cage)",
           "item_type": 8,
           "model_url": "procedural:batrack:106.68:81.28:20.32:5c4033",
-          "xpos": 639.1600000000001,
-          "ypos": 100,
+          "xpos": 639.16,
+          "ypos": 11.1,
           "zpos": 1187.704,
           "rotation": 0,
           "scale_x": 1,
@@ -2125,19 +2189,19 @@
           "description": "77″-class TV on W50 above Jordan DB/KB rack (+40% size, higher mount) — viewable from Peloton tread/bike"
         },
         {
-          "item_name": "Furnace",
+          "item_name": "Lennox ML193UH090XE48C furnace (basement)",
           "item_type": 8,
-          "model_url": "procedural:furnace:76.2:182.88:76.2:6b7280",
-          "xpos": 1455,
-          "ypos": 93.668798828125,
-          "zpos": 1375,
-          "rotation": 0,
+          "model_url": "procedural:ml193:53.34:83.82:70.49:b9bdc2",
+          "xpos": 1418.38,
+          "ypos": 107.41000213623047,
+          "zpos": 1364.7,
+          "rotation": 1.5707963267948966,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": true,
           "resizable": true,
-          "description": "Furnace — cabinet, louvers, flue collar; NW unfinished storage"
+          "description": "Lennox Merit ML193UH090XE48C · 93% AFUE · 88k BTU · 21x33x27.75 in upflow, cased coil + plenum above · front faces EAST"
         },
         {
           "item_name": "Floor Drain",
@@ -2155,19 +2219,19 @@
           "description": "Blueprint: floor drain SE of furnace"
         },
         {
-          "item_name": "Water Heater",
+          "item_name": "Rheem XG75T06PV76U0 75 gal power-vent water heater",
           "item_type": 8,
-          "model_url": "procedural:cylinder:55.88:152.4:55.88:94a3b8",
-          "xpos": 1435,
-          "ypos": 76.5999969482422,
-          "zpos": 1525,
-          "rotation": 0,
+          "model_url": "procedural:pvheater:66.68:182.56:44.5:e5e7eb",
+          "xpos": 1420.75,
+          "ypos": 93.17999877929688,
+          "zpos": 1476.26,
+          "rotation": 1.5707963267948966,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": true,
           "resizable": true,
-          "description": "Blueprint: water heater along west wall"
+          "description": "Rheem Performance 75 gal Tall NG power vent XG75T06PV76U0 · 26-1/4 in dia x 71-7/8 in · 3 in PVC vent out the back · front faces EAST"
         },
         {
           "item_name": "Sump Pit",
@@ -2200,19 +2264,19 @@
           "description": "Island base — panels, drawers, toe-kick"
         },
         {
-          "item_name": "Peloton Bike+",
+          "item_name": "NordicTrack X24 Bike",
           "item_type": 8,
-          "model_url": "procedural:bike:55.88:152.40:137.16:0a0a0a",
-          "xpos": 1434.9563339380384,
-          "ypos": 75.26399841308594,
-          "zpos": 1183.79726957725,
+          "model_url": "procedural:x24:55.37:159.26:143.26:0a0a0a",
+          "xpos": 1397.618,
+          "ypos": 79.63,
+          "zpos": 1182.59726957725,
           "rotation": -3.141592653589793,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "Peloton Bike+ — angled west of tread; screen faces NW"
+          "description": "NordicTrack X24 Bike — replaces Peloton Bike+; angled west of tread; screen faces NW (same as before)"
         },
         {
           "item_name": "Bar Stool — west 1",
@@ -2339,7 +2403,7 @@
           "item_type": 8,
           "model_url": "procedural:lscreen:213.36:213.36:106.68:3.81:1f2937",
           "xpos": 300,
-          "ypos": 107.08000030517579,
+          "ypos": 18.18,
           "zpos": 280,
           "rotation": 3.141592653589793,
           "scale_x": 1,
@@ -2354,7 +2418,7 @@
           "item_type": 8,
           "model_url": "procedural:plane:60.96:2:15.24:f5f5f4",
           "xpos": 327.66,
-          "ypos": 1.4,
+          "ypos": -87.5,
           "zpos": 200,
           "rotation": 0,
           "scale_x": 1,
@@ -2368,9 +2432,9 @@
           "item_name": "VEVOR Baseball Hitting Mat",
           "item_type": 8,
           "model_url": "procedural:hitmat:365.76:3.00:182.88:b91c1c",
-          "xpos": 280.41600000000005,
-          "ypos": 3.199999952316284,
-          "zpos": 1085.1199999999997,
+          "xpos": 280.416,
+          "ypos": -85.7,
+          "zpos": 1085.12,
           "rotation": 0,
           "scale_x": 1,
           "scale_y": 1,
@@ -2504,7 +2568,7 @@
           "item_type": 8,
           "model_url": "procedural:tannertee:24.13:91.44:24.13:1a1a1a",
           "xpos": 553.64,
-          "ypos": 46.620001220703124,
+          "ypos": -42.28,
           "zpos": 1047,
           "rotation": 0,
           "scale_x": 1,
@@ -2519,7 +2583,7 @@
           "item_type": 8,
           "model_url": "procedural:tannertee:24.13:91.44:24.13:1a1a1a",
           "xpos": 553.64,
-          "ypos": 46.620001220703124,
+          "ypos": -42.28,
           "zpos": 1117,
           "rotation": 0,
           "scale_x": 1,
@@ -2534,7 +2598,7 @@
           "item_type": 8,
           "model_url": "procedural:ballbucket:30.48:43.18:30.48:c41e3a",
           "xpos": 561.64,
-          "ypos": 22.254999542236327,
+          "ypos": -66.645,
           "zpos": 1077,
           "rotation": 0,
           "scale_x": 1,
@@ -2549,7 +2613,7 @@
           "item_type": 8,
           "model_url": "procedural:ballbucket:30.48:43.18:30.48:c41e3a",
           "xpos": 561.64,
-          "ypos": 22.254999542236327,
+          "ypos": -66.645,
           "zpos": 1172,
           "rotation": 0,
           "scale_x": 1,
@@ -2577,9 +2641,9 @@
         {
           "item_name": "Cage Mesh — North",
           "item_type": 8,
-          "model_url": "procedural:box:472.44:335.28:2.00:0a0a0a:0.85",
+          "model_url": "procedural:box:472.44:363.22:2.00:0a0a0a:0.85",
           "xpos": 280.42,
-          "ypos": 168.03999938964844,
+          "ypos": 92.71,
           "zpos": 21.32,
           "rotation": 0,
           "scale_x": 1,
@@ -2592,10 +2656,10 @@
         {
           "item_name": "Cage Mesh — West",
           "item_type": 8,
-          "model_url": "procedural:box:2.00:335.28:1215.20:0a0a0a:0.85",
+          "model_url": "procedural:box:2.00:363.22:1215.20:0a0a0a:0.85",
           "xpos": 44.2,
-          "ypos": 168.03999938964844,
-          "zpos": 629.9199999999998,
+          "ypos": 92.71,
+          "zpos": 629.92,
           "rotation": 0,
           "scale_x": 1,
           "scale_y": 1,
@@ -2607,10 +2671,10 @@
         {
           "item_name": "Cage Mesh — South",
           "item_type": 8,
-          "model_url": "procedural:box:472.44:335.28:2.00:0a0a0a:0.85",
+          "model_url": "procedural:box:472.44:363.22:2.00:0a0a0a:0.85",
           "xpos": 280.42,
-          "ypos": 168.03999938964844,
-          "zpos": 1238.5199999999998,
+          "ypos": 92.71,
+          "zpos": 1238.52,
           "rotation": 0,
           "scale_x": 1,
           "scale_y": 1,
@@ -2622,10 +2686,10 @@
         {
           "item_name": "Cage Netting — East",
           "item_type": 8,
-          "model_url": "procedural:cagenet:2.00:335.28:1215.20:1a1a1a:0.9",
+          "model_url": "procedural:cagenet:2.00:363.22:1215.20:1a1a1a:0.9",
           "xpos": 516.64,
-          "ypos": 168.03999938964844,
-          "zpos": 629.9199999999998,
+          "ypos": 92.71,
+          "zpos": 629.92,
           "rotation": 0,
           "scale_x": 1,
           "scale_y": 1,
@@ -2714,7 +2778,7 @@
           "item_type": 8,
           "model_url": "procedural:plyowall:139.70:228.60:160.02:374151",
           "xpos": 500.27,
-          "ypos": 111.68787994384766,
+          "ypos": 22.788,
           "zpos": 980,
           "rotation": 0,
           "scale_x": 1,
@@ -2744,7 +2808,7 @@
           "item_type": 8,
           "model_url": "procedural:box:3.80:198.12:3.80:1f2937",
           "xpos": 1820.38,
-          "ypos": 0,
+          "ypos": 99.45999755859376,
           "zpos": 1510.66,
           "rotation": 0,
           "scale_x": 1,
@@ -2759,7 +2823,7 @@
           "item_type": 8,
           "model_url": "procedural:box:3.80:198.12:3.80:1f2937",
           "xpos": 1820.38,
-          "ypos": 0,
+          "ypos": 99.45999755859376,
           "zpos": 1628.78,
           "rotation": 0,
           "scale_x": 1,
@@ -2774,7 +2838,7 @@
           "item_type": 8,
           "model_url": "procedural:box:3.80:198.12:3.80:1f2937",
           "xpos": 1877.54,
-          "ypos": 0,
+          "ypos": 99.45999755859376,
           "zpos": 1510.66,
           "rotation": 0,
           "scale_x": 1,
@@ -2789,7 +2853,7 @@
           "item_type": 8,
           "model_url": "procedural:box:3.80:198.12:3.80:1f2937",
           "xpos": 1877.54,
-          "ypos": 0,
+          "ypos": 99.45999755859376,
           "zpos": 1628.78,
           "rotation": 0,
           "scale_x": 1,
@@ -2896,7 +2960,7 @@
           "xpos": 2164.08,
           "ypos": 207.01,
           "zpos": 613.029,
-          "rotation": 1.5707963267948966,
+          "rotation": -1.5707963267948966,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
@@ -2911,7 +2975,7 @@
           "xpos": 2164.08,
           "ypos": 207.01,
           "zpos": 1089.533,
-          "rotation": 1.5707963267948966,
+          "rotation": -1.5707963267948966,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
@@ -2937,39 +3001,39 @@
         {
           "item_name": "KitchenAid 18″ ice maker",
           "item_type": 8,
-          "model_url": "procedural:box:45.16:85.47:59.82:c0c5ca",
-          "xpos": 1074.1406,
-          "ypos": 42.7355,
-          "zpos": 1224.9315,
-          "rotation": 0,
+          "model_url": "procedural:icemaker:45.16:82.5:59.82:1a1a1a",
+          "xpos": 1180.24,
+          "ypos": 41.65,
+          "zpos": 1219.59,
+          "rotation": 3.141592653589793,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "KitchenAid KUID318SPS ~18″ · east of tub at W22/W19 · Nuvio on top"
+          "description": "KitchenAid KUID518SPS 18″ clear-ice ice maker · set in the 18″ bay of the ice cabinet (shelves above) · drain pump → plunge floor drain ≈ 7′ (≤10′) · faces north"
         },
         {
           "item_name": "Nuvio Chiller",
           "item_type": 8,
-          "model_url": "procedural:chiller:39.37:41.91:35.56:1f2937",
-          "xpos": 1074.1406,
-          "ypos": 106.426,
-          "zpos": 1224.9315,
+          "model_url": "procedural:chiller:30.48:35.56:30.48:1f2937",
+          "xpos": 1109.56,
+          "ypos": 104.14,
+          "zpos": 1215,
           "rotation": 0,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "Nuvio recovery chiller · stacked on KitchenAid ice maker"
+          "description": "Nuvio Recovery Chiller 12×12×14″, 110V · on granite counter in the nook, bottle filler to its west · hoses run west and down the cabinet side to the plunge east-wall ports · 20″ clear on sides, not enclosed"
         },
         {
           "item_name": "Bar wall — BSMT BAR BIRCH (#52-#59)",
           "item_type": 8,
           "model_url": "procedural:bsmtbar:419.74:266.07:64.77:c9b896",
           "xpos": 1353.82,
-          "ypos": 133.035,
+          "ypos": 133.43500366210938,
           "zpos": 113.665,
           "rotation": 0,
           "scale_x": 1,
@@ -3025,94 +3089,657 @@
           "description": "Pull-down faucet"
         },
         {
-          "item_type": 8,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": true,
           "item_name": "Conversation area TV (wall-mount, faces north)",
+          "item_type": 8,
           "model_url": "procedural:tv:170.69:96.01:5:111827",
           "xpos": 1260,
           "ypos": 130,
           "zpos": 878,
           "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
           "description": "Conversation area · 75″-class TV on gym north wall · faces north toward swivel chairs"
         },
         {
-          "item_type": 8,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": true,
           "item_name": "Conversation swivel chair 1 (Payton-style)",
+          "item_type": 8,
           "model_url": "procedural:swivelchair:76.2:78.74:91.44:d8d2c4",
           "xpos": 1161.005,
-          "ypos": 39.37,
+          "ypos": 39.769998931884764,
           "zpos": 561.005,
           "rotation": 0.7854,
-          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
-        },
-        {
-          "item_type": 8,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
+          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
+        },
+        {
           "item_name": "Conversation swivel chair 2 (Payton-style)",
+          "item_type": 8,
           "model_url": "procedural:swivelchair:76.2:78.74:91.44:d8d2c4",
           "xpos": 1260,
-          "ypos": 39.37,
+          "ypos": 39.769998931884764,
           "zpos": 520,
           "rotation": 0,
-          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
-        },
-        {
-          "item_type": 8,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
+          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
+        },
+        {
           "item_name": "Conversation swivel chair 3 (Payton-style)",
+          "item_type": 8,
           "model_url": "procedural:swivelchair:76.2:78.74:91.44:d8d2c4",
           "xpos": 1358.995,
-          "ypos": 39.37,
+          "ypos": 39.769998931884764,
           "zpos": 561.005,
           "rotation": -0.7854,
-          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
-        },
-        {
-          "item_type": 8,
           "scale_x": 1,
           "scale_y": 1,
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
+          "description": "Conversation area · barrel-back swivel chair · 30″W × 31″H × 36″D · seat faces TV"
+        },
+        {
           "item_name": "Conversation area round table (36″ wood top)",
+          "item_type": 8,
           "model_url": "procedural:roundtable:91.44:46:b08a5a",
           "xpos": 1260,
-          "ypos": 23,
+          "ypos": 23.4,
           "zpos": 660,
           "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
           "description": "Conversation area · 36″ round wood-top table · pedestal base"
+        },
+        {
+          "item_name": "Pot filler — ANZZI Braccia 24 in (matte black)",
+          "item_type": 8,
+          "model_url": "procedural:potfiller:12:24:61:0a0a0b",
+          "xpos": 998.66,
+          "ypos": 107,
+          "zpos": 1224.3,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "ANZZI KF-AZ258BKM Braccia 24 in wall-mount pot filler · matte black · 24 in reach dual-joint swing arm · spout ~95 cm AFF over tub · 2 handles on escutcheon"
+        },
+        {
+          "item_name": "Gym double door leaf NW (open in)",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:203.20:4.5:64748b",
+          "xpos": 1511.412,
+          "ypos": 101.9999984741211,
+          "zpos": 923.327385309434,
+          "rotation": -2.356194490192345,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Gym double door leaf · 24×80 · open 90° into gym · hinged at jamb"
+        },
+        {
+          "item_name": "Gym double door leaf SE (open in)",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:203.20:4.5:64748b",
+          "xpos": 1597.623,
+          "ypos": 101.9999984741211,
+          "zpos": 1009.5378440716979,
+          "rotation": -2.356194490192345,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Gym double door leaf · 24×80 · open 90° into gym · hinged at jamb"
+        },
+        {
+          "item_name": "Flash F90 All-in-One Trainer (smith + bench combo)",
+          "item_type": 8,
+          "model_url": "procedural:f90:203.2:226.3:178.3:1a1a1a",
+          "xpos": 1192.662,
+          "ypos": 113.55000152587891,
+          "zpos": 981,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Flash F90 All-in-One Trainer combo (flashfitnesstx.com): counterbalanced smith bar, sliding bench + landmine, 2×250 lb stacks, pulley arms, dip/pull-up. Spec 70.2\"L × 80\"W × 89.1\"H."
+        },
+        {
+          "item_name": "Cold plunge — freestanding",
+          "item_type": 8,
+          "model_url": "procedural:plunge:133:61:80:2b2f36",
+          "xpos": 998.66,
+          "ypos": 30.5,
+          "zpos": 1214.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Recessed cold plunge · clear 122×69 cm (48″×27″) × 24″ deep · rim flush with floor · water line 6″ below rim ≈ 75–80 gal (Nuvio chiller max 80 gal) · floor drain (ice-maker pump ≤10′) · 2 chiller hose ports on east wall · pot filler above"
+        },
+        {
+          "item_name": "Plunge floating shelf",
+          "item_type": 8,
+          "model_url": "procedural:box:120:4:22:e7e5e4",
+          "xpos": 998.66,
+          "ypos": 74,
+          "zpos": 1242.3,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Floating quartz shelf above the plunge (towels / supplies) — 29″ AFF top, 8.7″ deep"
+        },
+        {
+          "item_name": "Whirlpool WHES40 40,000 grain water softener",
+          "item_type": 8,
+          "model_url": "procedural:softener:38.10:121.92:52.07:f1f2f3",
+          "xpos": 1409.24,
+          "ypos": 61.460001373291014,
+          "zpos": 1576.15,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": true,
+          "resizable": true,
+          "description": "Whirlpool WHES40 · 15×20.5×48 in · SW corner of utility room · front faces east, IN/OUT stubs to west wall"
+        },
+        {
+          "item_name": "Gym cabinet — Nuvio base (paint grade)",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:60.96:83.19:60.96:c9b896",
+          "xpos": 1104.04,
+          "ypos": 41.995001220703124,
+          "zpos": 1219.02,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Base cabinet under the Nuvio counter · 24″ · paint grade to match the office base"
+        },
+        {
+          "item_name": "Gym ice cabinet — left door panel",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:22.86:83.19:60.96:c9b896",
+          "xpos": 1145.95,
+          "ypos": 41.995001220703124,
+          "zpos": 1219.02,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Ice cabinet · 9″ door panel left of the ice maker bay · paint grade"
+        },
+        {
+          "item_name": "Gym ice cabinet — right door panel",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:22.86:83.19:60.96:c9b896",
+          "xpos": 1214.53,
+          "ypos": 41.995001220703124,
+          "zpos": 1219.02,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Ice cabinet · 9″ door panel right of the ice maker bay · paint grade"
+        },
+        {
+          "item_name": "Gym counter — Nuvio nook + ice cabinet (granite)",
+          "item_type": 8,
+          "model_url": "procedural:counter:152.4:3.17:63.5:5c6370",
+          "xpos": 1149.76,
+          "ypos": 84.775,
+          "zpos": 1217.75,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Granite counter run · 60″ total (24″ Nuvio nook + 36″ ice cabinet) · charcoal granite"
+        },
+        {
+          "item_name": "Gym water bottle filler — nook (wall-mount)",
+          "item_type": 8,
+          "model_url": "procedural:bottlefiller:10:30:16:c0c5ca",
+          "xpos": 1081.56,
+          "ypos": 111,
+          "zpos": 1246.84,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall-mount bottle filler · chrome · on the south wall, west of the Nuvio · spout ≈10″ above granite"
+        },
+        {
+          "item_name": "Nuvio hose A (north) — Nuvio to cabinet side",
+          "item_type": 8,
+          "model_url": "procedural:hose:25.96:2.2:x:3f3f46",
+          "xpos": 1082.44,
+          "ypos": 94.96,
+          "zpos": 1203.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · horizontal run from Nuvio west face"
+        },
+        {
+          "item_name": "Nuvio hose A (north) — down cabinet side",
+          "item_type": 8,
+          "model_url": "procedural:hose:33.00:2.2:y:3f3f46",
+          "xpos": 1069.4,
+          "ypos": 78.5,
+          "zpos": 1203.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Nuvio hose A (north) — drops from Nuvio to tub rim"
+        },
+        {
+          "item_name": "Nuvio hose A (north) — along top of tub",
+          "item_type": 8,
+          "model_url": "procedural:hose:29.40:2.2:x:3f3f46",
+          "xpos": 1054.7,
+          "ypos": 62,
+          "zpos": 1203.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · along floor into plunge east-wall port"
+        },
+        {
+          "item_name": "Nuvio hose B (south) — Nuvio to cabinet side",
+          "item_type": 8,
+          "model_url": "procedural:hose:25.96:2.2:x:3f3f46",
+          "xpos": 1082.44,
+          "ypos": 94.96,
+          "zpos": 1225.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · horizontal run from Nuvio west face"
+        },
+        {
+          "item_name": "Nuvio hose B (south) — down cabinet side",
+          "item_type": 8,
+          "model_url": "procedural:hose:33.00:2.2:y:3f3f46",
+          "xpos": 1069.4,
+          "ypos": 78.5,
+          "zpos": 1225.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Nuvio hose B (south) — drops from Nuvio to tub rim"
+        },
+        {
+          "item_name": "Nuvio hose B (south) — along top of tub",
+          "item_type": 8,
+          "model_url": "procedural:hose:29.40:2.2:x:3f3f46",
+          "xpos": 1054.7,
+          "ypos": 62,
+          "zpos": 1225.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · along floor into plunge east-wall port"
+        },
+        {
+          "item_name": "HF Rack 72763 — utility SW corner",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:121.92:198.12:60.96:1f2327:c0c4c9",
+          "xpos": 1438.64,
+          "ypos": 99.06,
+          "zpos": 1685.56,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Harbor Freight U.S. GENERAL boltless wire shelving (SKU 72763) 48×24×78 · black posts/rails, silver wire decks · SW corner of west utility arm · 1 ft clear from softener · flush to W18 and W12"
+        },
+        {
+          "item_name": "HF Rack 72763 — utility SW corner",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:121.92:198.12:60.96:b8bcc2",
+          "xpos": 1438.64,
+          "ypos": 99.45999755859376,
+          "zpos": 1685.56,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Harbor Freight U.S. GENERAL boltless wire shelving (SKU 72763) 48×24×78 · SW corner of west utility arm · 1 ft clear from softener · flush to W18 and W12"
+        },
+        {
+          "item_name": "Turf skirt — west",
+          "item_type": 8,
+          "model_url": "procedural:box:30.48:88.9:1259.84:d6d3d1",
+          "xpos": 0,
+          "ypos": -44.45,
+          "zpos": 629.92,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — north",
+          "item_type": 8,
+          "model_url": "procedural:box:655.32:88.9:20.32:d6d3d1",
+          "xpos": 327.66,
+          "ypos": -44.45,
+          "zpos": 0,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — south",
+          "item_type": 8,
+          "model_url": "procedural:box:655.32:88.9:20.32:d6d3d1",
+          "xpos": 327.66,
+          "ypos": -44.45,
+          "zpos": 1259.84,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — east (thick)",
+          "item_type": 8,
+          "model_url": "procedural:box:30.48:88.9:655.83:d6d3d1",
+          "xpos": 655.32,
+          "ypos": -44.45,
+          "zpos": 327.92,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — east (thin, north)",
+          "item_type": 8,
+          "model_url": "procedural:box:10:88.9:231.14:d6d3d1",
+          "xpos": 655.32,
+          "ypos": -44.45,
+          "zpos": 771.4,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — east (thin, south)",
+          "item_type": 8,
+          "model_url": "procedural:box:10:88.9:214.63:d6d3d1",
+          "xpos": 655.32,
+          "ypos": -44.45,
+          "zpos": 1152.53,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — pocket north",
+          "item_type": 8,
+          "model_url": "procedural:box:119.38:88.9:10:d6d3d1",
+          "xpos": 715.01,
+          "ypos": -44.45,
+          "zpos": 886.97,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — pocket south",
+          "item_type": 8,
+          "model_url": "procedural:box:119.38:88.9:10:d6d3d1",
+          "xpos": 715.01,
+          "ypos": -44.45,
+          "zpos": 1045.21,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf skirt — pocket east (wall #34)",
+          "item_type": 8,
+          "model_url": "procedural:box:10:88.9:158.24:d6d3d1",
+          "xpos": 774.7,
+          "ypos": -44.45,
+          "zpos": 966.09,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall continues down to the sunken turf floor"
+        },
+        {
+          "item_name": "Turf stairs — 5 risers down (west)",
+          "item_type": 8,
+          "model_url": "procedural:stairflight:121.92:5:17.78:25.4:0.5:9ca3af:0",
+          "xpos": 728.65,
+          "ypos": -44.45,
+          "zpos": 964.565,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Turf stairs — 5 risers × 7″ (35″ drop) · 10″ runs · first run starts at east face of wall #34 · descends west into turf · 48″ wide · no posts on steps"
+        },
+        {
+          "item_name": "Turf stairs handrail (north)",
+          "item_type": 8,
+          "model_url": "procedural:handrail:90.4:63.28:4:15181d",
+          "xpos": 722.8,
+          "ypos": 51.96,
+          "zpos": 942.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Turf stairs handrail — 36″ above nosing · parallel to stair slope · black · starts at west end of bottom step, ends short of door at wall #34 · north side of stair run"
+        },
+        {
+          "item_name": "Wall Bat Rack (W17 cage)",
+          "item_type": 8,
+          "model_url": "procedural:batrack:106.68:81.28:20.32:5c4033",
+          "xpos": 640.1600099999999,
+          "ypos": 11.1,
+          "zpos": 1199.04,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Wall-mounted bat rack on W17 cage side (west face) — pegs + bats"
+        },
+        {
+          "item_name": "HF Rack 72763 — utility 11/12 corner",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:60.96:198.12:121.92:1f2327:c0c4c9",
+          "xpos": 1548.4,
+          "ypos": 99.06,
+          "zpos": 1655.08,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Harbor Freight U.S. GENERAL boltless wire shelving (SKU 72763) 48×24×78 · black posts/rails, silver wire decks · in SE corner of west utility arm (walls #11 and #12) · long side N–S, 24″ deep against wall #11"
+        },
+        {
+          "item_name": "Turf closet — base cabinets (west)",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:103.03:91.44:60.96:d6c3a5",
+          "xpos": 690.8,
+          "ypos": 45.72,
+          "zpos": 1101.725,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Turf closet — open shelving, no door · shelves run N–S wall #51 to wall #21 · back on wall #48 · open to east · 8′ tall"
+        },
+        {
+          "item_name": "Turf closet — top (west)",
+          "item_type": 8,
+          "model_url": "procedural:box:62.96:3.81:103.03:e5e7eb",
+          "xpos": 691.8,
+          "ypos": 93.345,
+          "zpos": 1101.725,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Turf closet — open shelving, no door · shelves run N–S wall #51 to wall #21 · back on wall #48 · open to east · 8′ tall"
+        },
+        {
+          "item_name": "Turf closet — upper cabinets (west)",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:103.03:76.2:30.48:d6c3a5",
+          "xpos": 675.56,
+          "ypos": 175.26,
+          "zpos": 1101.725,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Turf closet — open shelving, no door · shelves run N–S wall #51 to wall #21 · back on wall #48 · open to east · 8′ tall"
+        },
+        {
+          "item_name": "Nuvio hose A (north) — into tub",
+          "item_type": 8,
+          "model_url": "procedural:hose:24.00:2.2:y:3f3f46",
+          "xpos": 1040,
+          "ypos": 50,
+          "zpos": 1203.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · along floor into plunge east-wall port"
+        },
+        {
+          "item_name": "Nuvio hose B (south) — into tub",
+          "item_type": 8,
+          "model_url": "procedural:hose:24.00:2.2:y:3f3f46",
+          "xpos": 1040,
+          "ypos": 50,
+          "zpos": 1225.8,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Chiller hose · along floor into plunge east-wall port"
         }
       ],
-      "underlay": {
-        "url": "/projects/2713-s-224th-basement/turf-overlay.png",
-        "opacity": 0.45,
-        "xCm": 0,
-        "yCm": 0,
-        "widthCm": 655.32,
-        "heightCm": 1259.84
-      },
       "areas": [
         {
           "name": "Turf",
           "xCm": 327.66,
-          "yCm": 629.92
+          "yCm": 629.92,
+          "area_floor_invisible": true
         },
         {
           "name": "Bathroom",
@@ -3160,11 +3787,6 @@
           }
         },
         {
-          "name": "Recovery",
-          "xCm": 864.616,
-          "yCm": 1073.405
-        },
-        {
           "name": "Bedroom",
           "xCm": 877.5,
           "yCm": 442.5,
@@ -3177,8 +3799,9 @@
         },
         {
           "name": "Gym",
-          "xCm": 1374.1399999999999,
-          "yCm": 1086.104
+          "xCm": 1165,
+          "yCm": 1073,
+          "notes": "Gym + former Recovery (one open bay)"
         },
         {
           "name": "Lounge",
@@ -3209,6 +3832,18 @@
           "xCm": 813.5,
           "yCm": 687,
           "notes": "Closed closet between bedroom and bath · carpet"
+        },
+        {
+          "name": "Cold plunge pit",
+          "xCm": 998.66,
+          "yCm": 1214.8,
+          "area_floor_invisible": true,
+          "rectCm": {
+            "x": 998.66,
+            "z": 1214.8,
+            "width": 133,
+            "depth": 80
+          }
         }
       ],
       "entrances": [
@@ -3227,13 +3862,13 @@
           "id": "gym-door-w28",
           "n": 2,
           "kind": "door",
-          "wallN": 28,
+          "wallN": 26,
           "name": "Gym entrance",
-          "offsetInches": 15.7,
-          "widthInches": 30,
+          "offsetInches": 33.95,
+          "widthInches": 48,
           "heightInches": 80,
           "sillInches": 0,
-          "notes": "Gym entrance — mid-span W28 chamfer; 30×80"
+          "notes": "Gym entrance — NE 45° chamfer (4×4 ft legs), W26; 4068 pair 48×80, double doors swing into gym"
         },
         {
           "id": "util-door-w28",
@@ -3264,13 +3899,13 @@
           "id": "turf-door-w37",
           "n": 5,
           "kind": "door",
-          "wallN": 36,
+          "wallN": 34,
           "name": "Turf entrance",
-          "offsetInches": 51,
-          "widthInches": 36,
+          "offsetInches": 31.75,
+          "widthInches": 48,
           "heightInches": 80,
           "sillInches": 0,
-          "notes": "Turf entrance — W37; 36×80"
+          "notes": "Turf entrance — W34 · 48\" pair centered on wall · opens west→east into gym"
         },
         {
           "id": "bath-door-w39",
@@ -3290,37 +3925,50 @@
           "url": "/models/textures/charcoal-rubber-floor.png",
           "scale": 100,
           "area": "Gym",
-          "notes": "Charcoal SBR crumb rubber (lightened for visibility)",
-          "rectCm": {
-            "x": 1370,
-            "z": 1072,
-            "width": 600,
-            "depth": 365
-          }
-        },
-        {
-          "url": "/models/textures/charcoal-rubber-floor.png",
-          "scale": 100,
-          "area": "Recovery",
-          "notes": "Charcoal SBR crumb rubber (lightened for visibility)",
-          "rectCm": {
-            "x": 870,
-            "z": 1072,
-            "width": 400,
-            "depth": 365
-          }
+          "notes": "Charcoal SBR crumb rubber (lightened for visibility) · one area: gym + former recovery · outline clipped to NE chamfer (wall #26) · notched around recessed cold-plunge pit (x 897–1029, z 1175–1254)",
+          "polyCm": [
+            {
+              "x": 779.7,
+              "z": 892
+            },
+            {
+              "x": 1516.562,
+              "z": 892
+            },
+            {
+              "x": 1631.662,
+              "z": 1007.1
+            },
+            {
+              "x": 1631.662,
+              "z": 1254
+            },
+            {
+              "x": 660.5,
+              "z": 1254
+            },
+            {
+              "x": 660.5,
+              "z": 1050.2
+            },
+            {
+              "x": 779.7,
+              "z": 1050.2
+            }
+          ]
         },
         {
           "area": "Turf",
           "url": "/models/textures/turf-field.png",
           "scale": 80,
-          "notes": "Turf inside cage — N/W/S nets 4in off walls; east net 2ft off east wall vinyl",
+          "notes": "Turf over entire turf room floor (35\" below gym).",
           "rectCm": {
-            "x": 302.26,
-            "z": 629.9199999999998,
-            "width": 549.72,
-            "depth": 1215.1999999999998
-          }
+            "x": 332.78,
+            "z": 629.92,
+            "width": 635.08,
+            "depth": 1239.52
+          },
+          "elevationCm": -88.9
         },
         {
           "area": "Utilities/Storage",
@@ -3417,6 +4065,19 @@
             "width": 475,
             "depth": 387
           }
+        },
+        {
+          "area": "Turf stair pocket",
+          "url": "/models/textures/concrete-foundation.png",
+          "scale": 100,
+          "notes": "Sunken floor between old turf line (x 655) and wall #34 — 35\" below gym",
+          "rectCm": {
+            "x": 714,
+            "z": 966.09,
+            "width": 128.4,
+            "depth": 158.24
+          },
+          "elevationCm": -88.9
         }
       ],
       "wallSchedule": [
@@ -3710,42 +4371,22 @@
           "notes": "Former W10"
         },
         {
-          "n": 16,
-          "role": "basement #18",
-          "lengthLineage": {
-            "lines": [
-              "15'4\""
-            ],
-            "totalInches": 184
-          },
-          "connectsToWall": 12,
-          "connectsAt": "W",
-          "extends": "north",
-          "outerLength": "184\"",
-          "thickness": "8\"",
-          "wallType": "concrete",
-          "exposure": "exterior",
-          "name": "basement #18",
-          "offsetInches": 0,
-          "offsetDir": "S"
-        },
-        {
           "n": 17,
-          "role": "basement #19",
+          "role": "wall #17",
           "lengthLineage": {
             "lines": [
-              "19'10\""
+              "3'4\""
             ],
-            "totalInches": 238
+            "totalInches": 40
           },
-          "connectsToWall": 18,
-          "connectsAt": "N",
-          "extends": "west",
-          "outerLength": "238\"",
-          "thickness": "8\"",
-          "wallType": "concrete",
+          "connectsToWall": 13,
+          "connectsAt": "E",
+          "extends": "north",
+          "outerLength": "40\"",
+          "thickness": "3.937\"",
+          "wallType": "generic",
           "exposure": "exterior",
-          "name": "basement #19",
+          "name": "wall #17",
           "offsetInches": 0,
           "offsetDir": "S"
         },
@@ -3771,26 +4412,6 @@
           "notes": "Utilities/Storage room perimeter"
         },
         {
-          "n": 19,
-          "role": "basement #19",
-          "lengthLineage": {
-            "lines": [
-              "20'10\""
-            ],
-            "totalInches": 250
-          },
-          "connectsToWall": 18,
-          "connectsAt": "N",
-          "extends": "west",
-          "outerLength": "250\"",
-          "thickness": "8\"",
-          "wallType": "concrete",
-          "exposure": "exterior",
-          "name": "basement #19",
-          "offsetInches": 0,
-          "offsetDir": "S"
-        },
-        {
           "n": 20,
           "role": "basement #20",
           "connectsToWall": 19,
@@ -3801,8 +4422,8 @@
           "wallType": "concrete",
           "exposure": "exterior",
           "name": "basement #20",
-          "offsetInches": 0,
-          "offsetDir": "S"
+          "offsetInches": 14,
+          "offsetDir": "E"
         },
         {
           "n": 21,
@@ -3810,37 +4431,25 @@
           "connectsToWall": 20,
           "connectsAt": "N",
           "extends": "west",
-          "outerLength": "30\"",
+          "outerLength": "44\"",
           "thickness": "3.937\"",
           "wallType": "generic",
           "exposure": "exterior",
           "name": "basement #21",
           "offsetInches": 0,
-          "offsetDir": "S",
-          "lengthLineage": {
-            "lines": [
-              "2'6\""
-            ],
-            "totalInches": 30
-          }
+          "offsetDir": "S"
         },
         {
           "n": 22,
-          "role": "basement #24",
-          "lengthLineage": {
-            "lines": [
-              "12'4\""
-            ],
-            "totalInches": 148
-          },
-          "connectsToWall": 23,
-          "connectsAt": "E",
-          "extends": "north",
-          "outerLength": "148\"",
+          "role": "wall #22",
+          "connectsToWall": 19,
+          "connectsAt": "W",
+          "extends": "west",
+          "outerLength": "121.133\"",
           "thickness": "3.937\"",
-          "wallType": "wood",
-          "exposure": "interior",
-          "name": "basement #24",
+          "wallType": "generic",
+          "exposure": "exterior",
+          "name": "wall #22",
           "offsetInches": 0,
           "offsetDir": "S"
         },
@@ -4038,17 +4647,23 @@
         },
         {
           "n": 34,
-          "role": "basement #42",
-          "connectsToWall": 42,
+          "role": "wall #34",
+          "connectsToWall": 51,
           "connectsAt": "E",
           "extends": "north",
-          "outerLength": "47.179\"",
+          "outerLength": "63.5\"",
           "thickness": "3.937\"",
           "wallType": "generic",
           "exposure": "exterior",
-          "name": "basement #42",
+          "name": "wall #34",
           "offsetInches": 0,
-          "offsetDir": "S"
+          "offsetDir": "S",
+          "lengthLineage": {
+            "lines": [
+              "5'3.5\""
+            ],
+            "totalInches": 63.5
+          }
         },
         {
           "n": 35,
@@ -4111,6 +4726,46 @@
           "name": "basement #46",
           "offsetInches": 8,
           "offsetDir": "S"
+        },
+        {
+          "n": 48,
+          "role": "recovery west closer",
+          "lengthLineage": {
+            "lines": [
+              "3'8.5\""
+            ],
+            "totalInches": 44.5
+          },
+          "connectsToWall": 17,
+          "connectsAt": "N",
+          "extends": "north",
+          "outerLength": "44.5\"",
+          "thickness": "3.937\"",
+          "wallType": "partition",
+          "exposure": "interior",
+          "name": "recovery west closer",
+          "offsetInches": 0,
+          "offsetDir": "S"
+        },
+        {
+          "n": 51,
+          "role": "wall #51",
+          "connectsToWall": 48,
+          "connectsAt": "N",
+          "extends": "east",
+          "outerLength": "44\"",
+          "thickness": "3.937\"",
+          "wallType": "generic",
+          "exposure": "exterior",
+          "name": "wall #51",
+          "offsetInches": 0,
+          "offsetDir": "S",
+          "lengthLineage": {
+            "lines": [
+              "3'8\""
+            ],
+            "totalInches": 44
+          }
         }
       ]
     },
@@ -4253,7 +4908,7 @@
             "y": -1847.85
           },
           "main-n-elev-1e": {
-            "x": -1181.1,
+            "x": -1186.03268,
             "y": -1847.85
           },
           "main-n-elev-2s": {
@@ -4307,10 +4962,6 @@
           "a9191d27-0c6b-a6c4-d3c2-207e7911e350": {
             "x": -703.5799999999999,
             "y": 72.39000000000001
-          },
-          "4457bf8c-7bc5-afeb-ddb3-cb7751cd9c0e": {
-            "x": -1186.03268,
-            "y": -1623.06
           },
           "73840bb0-545a-feb3-7bbb-f94de5a45636": {
             "x": -1080.77,
@@ -4368,10 +5019,6 @@
             "x": -723.8999999999999,
             "y": -570.23
           },
-          "40ef529e-d1f7-edb7-693f-f06e53c1edc9": {
-            "x": -1186.03268,
-            "y": -958.85
-          },
           "b8bd651e-d93a-5d8b-acc6-40bd9141ba0e": {
             "x": -723.8999999999999,
             "y": -887.7434199721532
@@ -4391,10 +5038,6 @@
           "027ef98a-a970-4d26-3996-2af32cf2757f": {
             "x": -438.14999999999986,
             "y": -960.1334199721532
-          },
-          "9fc7f388-cd55-9e25-c75e-f39a58144c1d": {
-            "x": -1186.03268,
-            "y": -1016.0151464213462
           },
           "14e0651c-0485-09d1-ba70-c6bc0da6662f": {
             "x": -723.8999999999999,
@@ -5378,8 +6021,8 @@
             "num": 41
           },
           {
-            "corner1": "main-n-elev-1e",
-            "corner2": "main-n-elev-2s",
+            "corner1": "4f626c69-e373-a4c5-38eb-62095d9b21a9",
+            "corner2": "main-n-elev-1e",
             "frontTexture": {
               "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
               "stretch": true,
@@ -5390,11 +6033,11 @@
               "stretch": true,
               "scale": 0
             },
-            "thickness": 13.97,
-            "height": 274.32,
-            "wallType": "wood",
+            "thickness": 9.999979999999999,
+            "height": 335,
+            "wallType": "generic",
             "exposure": "exterior",
-            "name": "main north elev step-in S 7'-4\"",
+            "name": "main garage east wall (41 → 53)",
             "num": 42
           },
           {
@@ -5618,26 +6261,6 @@
             "num": 53
           },
           {
-            "corner1": "4f626c69-e373-a4c5-38eb-62095d9b21a9",
-            "corner2": "40ef529e-d1f7-edb7-693f-f06e53c1edc9",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 9.999979999999999,
-            "height": 335,
-            "wallType": "generic",
-            "exposure": "exterior",
-            "name": "wall",
-            "num": 54
-          },
-          {
             "corner1": "main-gar-bath-se",
             "corner2": "72fd3703-18ed-91ef-2f34-d5ffef69ac43",
             "frontTexture": {
@@ -5655,7 +6278,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main master bath east 3'-0½\" (2x6 · toilet wall)",
-            "num": 55
+            "num": 54
           },
           {
             "corner1": "2c76b720-ec90-4e7d-7913-c2611e11cd09",
@@ -5675,7 +6298,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main master bath north 6'-4\" (door 2668)",
-            "num": 56
+            "num": 55
           },
           {
             "corner1": "72fd3703-18ed-91ef-2f34-d5ffef69ac43",
@@ -5695,7 +6318,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "main master bath east N stub",
-            "num": 57
+            "num": 56
           },
           {
             "corner1": "main-pantry-sw",
@@ -5715,7 +6338,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main pantry west 12'-9\"",
-            "num": 58
+            "num": 57
           },
           {
             "corner1": "main-pantry-se",
@@ -5735,7 +6358,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main pantry east 12'-9\"",
-            "num": 59
+            "num": 58
           },
           {
             "corner1": "main-pantry-closet-sw",
@@ -5755,7 +6378,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main pantry closet west 4'-0\" (rod & shelf)",
-            "num": 60
+            "num": 59
           },
           {
             "corner1": "main-pantry-closet-nw",
@@ -5775,7 +6398,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main pantry closet north 2'-1\"",
-            "num": 61
+            "num": 60
           },
           {
             "corner1": "495bd538-4d50-14ac-f15e-1df9116e3f92",
@@ -5795,7 +6418,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 62
+            "num": 61
           },
           {
             "corner1": "49036c5d-90aa-74e4-be46-e093ba91ae4a",
@@ -5814,26 +6437,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 63
-          },
-          {
-            "corner1": "40ef529e-d1f7-edb7-693f-f06e53c1edc9",
-            "corner2": "9fc7f388-cd55-9e25-c75e-f39a58144c1d",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 10,
-            "height": 335,
-            "wallType": "generic",
-            "exposure": "exterior",
-            "num": 64
+            "num": 62
           },
           {
             "corner1": "b8bd651e-d93a-5d8b-acc6-40bd9141ba0e",
@@ -5853,7 +6457,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 65
+            "num": 63
           },
           {
             "corner1": "e66fff53-3c6b-9313-5f2f-facd63d37f1d",
@@ -5873,7 +6477,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 66
+            "num": 64
           },
           {
             "corner1": "7d7b0648-3394-4c5a-66d1-9399f1a5560b",
@@ -5892,7 +6496,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 67
+            "num": 65
           },
           {
             "corner1": "b33d36da-7f5e-9d9b-3e5c-9b7916889b2e",
@@ -5911,7 +6515,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 68
+            "num": 66
           },
           {
             "corner1": "b8bd651e-d93a-5d8b-acc6-40bd9141ba0e",
@@ -5931,26 +6535,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 69
-          },
-          {
-            "corner1": "9fc7f388-cd55-9e25-c75e-f39a58144c1d",
-            "corner2": "4457bf8c-7bc5-afeb-ddb3-cb7751cd9c0e",
-            "frontTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "backTexture": {
-              "url": "https://cdn-images.lumenfeng.com/models-cover/wallmap.png",
-              "stretch": true,
-              "scale": 0
-            },
-            "thickness": 10,
-            "height": 335,
-            "wallType": "generic",
-            "exposure": "exterior",
-            "num": 70
+            "num": 67
           },
           {
             "corner1": "49ae6283-5150-917a-4bb1-e2fe616a2752",
@@ -5970,7 +6555,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 71
+            "num": 68
           },
           {
             "corner1": "14e0651c-0485-09d1-ba70-c6bc0da6662f",
@@ -5990,7 +6575,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 72
+            "num": 69
           },
           {
             "corner1": "56ead1c0-5aef-4f13-2863-9961a56ecfb7",
@@ -6010,7 +6595,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 73
+            "num": 70
           },
           {
             "corner1": "66ddac40-15d6-4ef8-815b-d1f858815bdf",
@@ -6030,7 +6615,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 74
+            "num": 71
           },
           {
             "corner1": "56ead1c0-5aef-4f13-2863-9961a56ecfb7",
@@ -6049,7 +6634,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 75
+            "num": 72
           },
           {
             "corner1": "4adb1f42-8f75-2bdd-da0a-d32eb78d68f5",
@@ -6069,7 +6654,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 76
+            "num": 73
           },
           {
             "corner1": "d73f6ffb-c33c-4edd-17ca-d7a9c442d349",
@@ -6089,7 +6674,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "main alcove north 4'-5\" (door 2868)",
-            "num": 77
+            "num": 74
           },
           {
             "corner1": "69a70276-f885-f3cb-6fbb-dfb39afe3212",
@@ -6108,7 +6693,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 78
+            "num": 75
           },
           {
             "corner1": "4adb1f42-8f75-2bdd-da0a-d32eb78d68f5",
@@ -6128,7 +6713,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 79
+            "num": 76
           },
           {
             "corner1": "0da97e87-18ee-755c-5359-4d01686212b6",
@@ -6148,7 +6733,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 80
+            "num": 77
           },
           {
             "corner1": "f08eb30c-8dc3-457d-b045-0a4a1d9a7cfb",
@@ -6168,7 +6753,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 81
+            "num": 78
           },
           {
             "corner1": "c2dcc83a-4218-d032-e2df-b56c7d590d6b",
@@ -6187,7 +6772,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 82
+            "num": 79
           },
           {
             "corner1": "707a0038-f901-6cc8-8661-3c9799d7af38",
@@ -6207,7 +6792,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "wall",
-            "num": 83
+            "num": 80
           },
           {
             "corner1": "c7ef81f1-8c7a-2d19-e804-8f3b934e9d35",
@@ -6226,7 +6811,7 @@
             "height": 335,
             "wallType": "generic",
             "exposure": "exterior",
-            "num": 84
+            "num": 81
           },
           {
             "corner1": "main-office-ne",
@@ -6246,7 +6831,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main stairwell east 13'-1½\" (71×47 FXD · field-verify header)",
-            "num": 85
+            "num": 82
           },
           {
             "corner1": "main-office-north-door-e",
@@ -6266,7 +6851,7 @@
             "wallType": "fence",
             "exposure": "interior",
             "name": "main stairs west railing (hall · below north entry)",
-            "num": 86
+            "num": 83
           },
           {
             "corner1": "main-stair-north-mid",
@@ -6286,7 +6871,7 @@
             "wallType": "generic",
             "exposure": "interior",
             "name": "main stairwell north east 3'-10¾\" (2x6 drywall)",
-            "num": 87
+            "num": 84
           },
           {
             "corner1": "main-stair-north-rail-w",
@@ -6306,7 +6891,7 @@
             "wallType": "fence",
             "exposure": "interior",
             "name": "main stairs north west railing 3'-4\"",
-            "num": 88
+            "num": 85
           },
           {
             "corner1": "main-stair-ctr-w",
@@ -6315,7 +6900,7 @@
             "thickness": 5.08,
             "height": 106.68,
             "name": "main stairs center railing south (open)",
-            "num": 89
+            "num": 86
           },
           {
             "corner1": "main-stair-land-se",
@@ -6324,7 +6909,7 @@
             "thickness": 5.08,
             "height": 106.68,
             "name": "main stairs landing railing (open | east)",
-            "num": 90
+            "num": 87
           },
           {
             "corner1": "ec3845e0-0251-47be-b709-8f0080c030a3",
@@ -6344,7 +6929,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "main shower SW corner diagonal",
-            "num": 91
+            "num": 88
           },
           {
             "corner1": "f08eb30c-8dc3-457d-b045-0a4a1d9a7cfb",
@@ -6364,7 +6949,7 @@
             "wallType": "generic",
             "exposure": "exterior",
             "name": "main bedroom NW corner diagonal",
-            "num": 92
+            "num": 89
           }
         ],
         "wallTextures": [],
@@ -6568,7 +7153,7 @@
           "description": "2965 FXD · 29×65 farmhouse 2-over-1 · W26 west bay · centered 3'+3' · 8' header"
         },
         {
-          "item_name": "Garage OHD 16080 west (2-car)",
+          "item_name": "Garage door — OHD 16080 west (2-car)",
           "item_type": 7,
           "model_url": "procedural:garagedoor:487.68:243.84:13.97:3d2817",
           "xpos": -1196.34,
@@ -6583,7 +7168,7 @@
           "description": "16080 OHD · centered on west · 2'-6\" jambs each side · (2) 1¾×14 LVL · PFG"
         },
         {
-          "item_name": "Garage OHD 16080 north (2-car · 4-car bay)",
+          "item_name": "Garage door — OHD 16080 north (2-car · 4-car bay)",
           "item_type": 7,
           "model_url": "procedural:garagedoor:487.68:243.84:13.97:3d2817",
           "xpos": -1516.38,
@@ -6598,7 +7183,7 @@
           "description": "16080 OHD · centered on north · 2'-6\" jambs each side · (2) 1¾×14 LVL · PFG"
         },
         {
-          "item_name": "Garage 3068 west (4-car)",
+          "item_name": "Garage door — 3068 west (4-car)",
           "item_type": 7,
           "model_url": "procedural:box:91.44:203.20:13.97:3b2f2f",
           "xpos": -1836.42,
@@ -6676,7 +7261,7 @@
           "item_name": "Master bath door 2668",
           "item_type": 7,
           "model_url": "procedural:box:76.20:203.20:13.97:64748b",
-          "xpos": -1022.35,
+          "xpos": -1040.13,
           "ypos": 101.6,
           "zpos": -662.94,
           "rotation": 0,
@@ -6840,7 +7425,7 @@
         {
           "item_name": "Main U-Stairs",
           "item_type": 8,
-          "model_url": "procedural:ustairs:238.76:400.05:101.60:284.48:16:c4783a",
+          "model_url": "procedural:ustairs:238.76:400.05:101.60:284.48:16:94a3b8",
           "xpos": 210.82,
           "ypos": -142.24,
           "zpos": -768.985,
@@ -6853,7 +7438,7 @@
           "description": "U-stair to basement · enter north · down CCW · well 7'-10\"×13'-1½\" · 16×7\" · open west to hall · against #3 / north of #8"
         },
         {
-          "item_name": "2025 Cadillac Escalade Sport Platinum",
+          "item_name": "2024 Cadillac Escalade Sport Platinum",
           "item_type": 8,
           "model_url": "procedural:vehicle:205.99:194.82:538.23:0a0a0a:suv",
           "xpos": -837.225,
@@ -6870,10 +7455,10 @@
         {
           "item_name": "2025 Ford F-150 Tremor",
           "item_type": 8,
-          "model_url": "procedural:vehicle:202.95:201.42:588.52:2c3036:truck",
-          "xpos": -1679.945,
+          "model_url": "procedural:vehicle:202.95:201.42:588.52:0b0b0d:truck",
+          "xpos": -1663,
           "ypos": 100.71,
-          "zpos": -962.27,
+          "zpos": -1025.6799999999998,
           "rotation": 3.141592653589793,
           "scale_x": 1,
           "scale_y": 1,
@@ -6886,9 +7471,9 @@
           "item_name": "Shelly — 2021 Jeep Wrangler JL",
           "item_type": 8,
           "model_url": "procedural:vehicle:187.45:186.94:478.54:6b7280:jeep",
-          "xpos": -1345.065,
+          "xpos": -1400,
           "ypos": 93.47,
-          "zpos": -907.28,
+          "zpos": -1025.6799999999998,
           "rotation": 3.141592653589793,
           "scale_x": 1,
           "scale_y": 1,
@@ -7140,7 +7725,7 @@
         {
           "item_name": "Pantry #21 base",
           "item_type": 8,
-          "model_url": "procedural:cabinet:73.66:85.09:60.96:c9b896",
+          "model_url": "procedural:sinkbase:73.66:85.09:60.96:c9b896:71.12:48.26",
           "xpos": -321.94500000000005,
           "ypos": 42.545,
           "zpos": -853.4399999999999,
@@ -7166,21 +7751,6 @@
           "fixed": false,
           "resizable": true,
           "description": "GE Profile PDP755SYVFS · 24″ · 42 dBA · fingerprint-resistant SS · pocket handle · top control · 3rd rack"
-        },
-        {
-          "item_name": "Pantry counter #20-22",
-          "item_type": 8,
-          "model_url": "procedural:counter:177.80:3.17:63.50:e8e4df",
-          "xpos": -323.21500000000003,
-          "ypos": 86.67750000000001,
-          "zpos": -862.3299999999999,
-          "rotation": -1.5707963267948966,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": true,
-          "description": "Quartz · over DW + base + trash"
         },
         {
           "item_name": "Pantry east crown",
@@ -7890,8 +8460,8 @@
         {
           "item_name": "Garage fridge — LG LRYXC2606 (26 cu ft counter-depth)",
           "item_type": 8,
-          "model_url": "procedural:frenchdoor:91.44:177.80:90.68:b5bac1",
-          "xpos": -1236.372,
+          "model_url": "procedural:frenchdoor:91.6:177.80:78.84:b5bac1",
+          "xpos": -1231.138,
           "ypos": 88.9,
           "zpos": -1350.01,
           "rotation": -1.5707963267948966,
@@ -8038,25 +8608,10 @@
           "description": "PH barstool · east flush overhang · south end · face west"
         },
         {
-          "item_name": "Pantry sink bowl (stainless single bowl)",
-          "item_type": 8,
-          "model_url": "procedural:vesselsink:53.34:20.32:40.64:b9bec4",
-          "xpos": -333,
-          "ypos": 98.422,
-          "zpos": -853.44,
-          "rotation": -1.5707963267948966,
-          "scale_x": 1,
-          "scale_y": 1,
-          "scale_z": 1,
-          "fixed": false,
-          "resizable": false,
-          "description": "Stainless 21″ × 16″ × 8″ single bowl · sits on pantry #21 counter · spout reaches over center · west of faucet"
-        },
-        {
           "item_name": "Pantry sink faucet (ProFlo Loftus PFXC4027)",
           "item_type": 8,
           "model_url": "procedural:gooseneck:40.80:22.70:c9ced6",
-          "xpos": -309.351,
+          "xpos": -294,
           "ypos": 108.699,
           "zpos": -853.44,
           "rotation": -1.5707963267948966,
@@ -8275,12 +8830,12 @@
           "scale_z": 1,
           "fixed": false,
           "resizable": true,
-          "description": "3068 opening · no door leaf · wall 81 (walk-in west) · master bedroom ↔ master walk-in closet · hole cutter"
+          "description": "3068 opening · no door leaf · wall 78 (walk-in west) · master bedroom ↔ master walk-in closet · hole cutter"
         },
         {
           "item_name": "Pantry counter #20-22",
           "item_type": 8,
-          "model_url": "procedural:counterx:177.80:3.17:63.50:e8e4df:56.5:43.2:8.89:9.785:0:0",
+          "model_url": "procedural:counterx:177.80:3.17:63.50:e8e4df:71.12:48.26:8.89:-1.3:0:0",
           "xpos": -323.21500000000003,
           "ypos": 86.67750000000001,
           "zpos": -862.3299999999999,
@@ -8293,11 +8848,11 @@
           "description": "Quartz · over DW + base + trash"
         },
         {
-          "item_name": "Pantry sink bowl (undermount stainless)",
+          "item_name": "Pantry sink (undermount stainless single bowl 27x18x10)",
           "item_type": 8,
-          "model_url": "procedural:lsink:53.34:22.86:40.64:b9bec4",
-          "xpos": -333,
-          "ypos": 76.532,
+          "model_url": "procedural:ssink:68.58:25.4:45.72:b9bec4",
+          "xpos": -321.9,
+          "ypos": 75.263,
           "zpos": -853.44,
           "rotation": -1.5707963267948966,
           "scale_x": 1,
@@ -8305,15 +8860,936 @@
           "scale_z": 1,
           "fixed": false,
           "resizable": false,
-          "description": "Stainless 21″ × 16″ × 8″ single bowl · sits on pantry #21 counter · spout reaches over center · west of faucet"
+          "description": "Stainless 32″ × 19″ × 10″ undermount double bowl (50/50, low divider) · recessed in pantry #21 counter · faucet on rear deck"
+        },
+        {
+          "item_name": "Great room sectional (Pottery Barn Westwood Square Arm Deep Seat 3-pc)",
+          "item_type": 8,
+          "model_url": "procedural:lsofa:338.46:91.44:338.46:104.14:dcd3c1",
+          "xpos": 0,
+          "ypos": 45.72,
+          "zpos": -1273.13,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": false,
+          "description": "Pottery Barn Westwood Square Arm Deep Seat 3-pc sectional · 133″ × 133″ × 36″ H · 41″ arm depth · open toward the fireplace (east)"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail hi",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 180,
+          "zpos": -900,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, top rail"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail lo",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 60,
+          "zpos": -900,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, lower rail"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail hi",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 180,
+          "zpos": -1022,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, top rail"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail lo",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 60,
+          "zpos": -1022,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, lower rail"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail hi",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 180,
+          "zpos": -1144,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, top rail"
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail lo",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 60,
+          "zpos": -1144,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in, west wall, lower rail"
+        },
+        {
+          "item_name": "Garage layout — Husky 10-tote rack (50in)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1221.5,
+          "ypos": 99.06,
+          "zpos": -1716.5,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Husky 10-tote metal storage rack 50in x 78in x 24in, east wall north of fridge"
+        },
+        {
+          "item_name": "Garage layout — Husky 10-tote rack (50in)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1221.5,
+          "ypos": 99.06,
+          "zpos": -1589.5,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Husky 10-tote metal storage rack 50in x 78in x 24in, east wall north of fridge"
+        },
+        {
+          "item_name": "Garage layout — Husky 10-tote rack (50in)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1221.5,
+          "ypos": 99.06,
+          "zpos": -1462.5,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Husky 10-tote metal storage rack 50in x 78in x 24in, east wall north of fridge"
+        },
+        {
+          "item_name": "Garage layout — Harbor Freight 72763 5-tier rack",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:121.92:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1249.28,
+          "ypos": 99.06,
+          "zpos": -1810.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Harbor Freight 72763 5-tier metal shelving, north wall next to Craftsman stack"
+        },
+        {
+          "item_name": "Garage layout — NW ladder rack — rod 1",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:3.81:a8a29e",
+          "xpos": -1768.46,
+          "ypos": 50,
+          "zpos": -1826,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NW corner ladder rack rod (FastTrack 48in section, ladders rest on rods) · north wall · from west garage wall"
+        },
+        {
+          "item_name": "Garage layout — NW ladder rack — rod 2",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:3.81:a8a29e",
+          "xpos": -1768.46,
+          "ypos": 110,
+          "zpos": -1826,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NW corner ladder rack rod (FastTrack 48in section, ladders rest on rods) · north wall · from west garage wall"
+        },
+        {
+          "item_name": "Garage layout — NW ladder rack — rod 3",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:3.81:a8a29e",
+          "xpos": -1768.46,
+          "ypos": 170,
+          "zpos": -1826,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NW corner ladder rack rod (FastTrack 48in section, ladders rest on rods) · north wall · from west garage wall"
+        },
+        {
+          "item_name": "Garage layout — Craftsman 10-drawer base (52in)",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:132.08:88.90:60.96:1a1a1a",
+          "xpos": -1798.52,
+          "ypos": 44.45,
+          "zpos": -1452.24,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Craftsman CFT 52in 10-drawer base · middle of wall 40 (west wall), 24 in south of NW corner"
+        },
+        {
+          "item_name": "Garage layout — Craftsman 8-drawer top chest (52in)",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:132.08:66.04:60.96:1a1a1a",
+          "xpos": -1798.52,
+          "ypos": 121.9,
+          "zpos": -1452.24,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Craftsman 52in 8-drawer chest stacked on base · middle of wall 40 (west wall), 24 in south of NW corner"
+        },
+        {
+          "item_name": "Escalade bay — Toter 96 gal (blue) 1",
+          "item_type": 8,
+          "model_url": "procedural:box:84:112:104:1e4fa3",
+          "xpos": -1055.56,
+          "ypos": 56,
+          "zpos": -7,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Toter 96 gal wheeled trash can with lid, blue · Escalade parking SW corner · opening north · 3 ft east of SW corner"
+        },
+        {
+          "item_name": "Escalade bay — Toter 96 gal (blue) 2",
+          "item_type": 8,
+          "model_url": "procedural:box:84:112:104:1e4fa3",
+          "xpos": -971.56,
+          "ypos": 56,
+          "zpos": -7,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Toter 96 gal wheeled trash can with lid, blue · Escalade parking SW corner · opening north · 3 ft east of SW corner"
+        },
+        {
+          "item_name": "Escalade bay — Toter 96 gal (green) 3",
+          "item_type": 8,
+          "model_url": "procedural:box:84:112:104:15803d",
+          "xpos": -887.56,
+          "ypos": 56,
+          "zpos": -7,
+          "rotation": 3.141592653589793,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Toter 96 gal wheeled trash can with lid, green · Escalade parking SW corner · opening north · 3 ft east of SW corner"
+        },
+        {
+          "item_name": "Master bedroom — King bed (on wall 42, centred)",
+          "item_type": 8,
+          "model_url": "procedural:bed:193.04:110:213.36:e5e7eb",
+          "xpos": -1074.32,
+          "ypos": 55,
+          "zpos": -1319.5375732106731,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "King bed, headboard on wall 42, foot facing east"
+        },
+        {
+          "item_name": "Master bedroom — Nightstand north (wall 42)",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:60.96:45.72:8b6f47",
+          "xpos": -1158.14,
+          "ypos": 30.48,
+          "zpos": -1446.5375732106731,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Nightstand on wall 42, beside king bed"
+        },
+        {
+          "item_name": "Master bedroom — Nightstand south (wall 42)",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:60.96:45.72:8b6f47",
+          "xpos": -1158.14,
+          "ypos": 30.48,
+          "zpos": -1192.5375732106731,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Nightstand on wall 42, beside king bed"
+        },
+        {
+          "item_name": "Garage layout — Giraffe hose reel (wall 42, south of fridge)",
+          "item_type": 8,
+          "model_url": "procedural:box:36:36:24:4b5563",
+          "xpos": -1203,
+          "ypos": 150,
+          "zpos": -1150,
+          "rotation": -1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Giraffe Tools 78 ft retractable hose reel, wall-mounted, dark grey · wall 42 garage side · south of fridge · 24 in clear"
+        },
+        {
+          "item_name": "Garage layout — Spigot (below hose reel)",
+          "item_type": 8,
+          "model_url": "procedural:box:10:12:14:b5a642",
+          "xpos": -1198,
+          "ypos": 80,
+          "zpos": -1150,
+          "rotation": -1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Hose bib / spigot below hose reel · wall 42 garage side"
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail hi (1/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 180,
+          "zpos": -137.88,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail lo (1/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 60,
+          "zpos": -137.88,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail hi (2/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 180,
+          "zpos": -259.8,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail lo (2/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 60,
+          "zpos": -259.8,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail hi (3/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 180,
+          "zpos": -381.72,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — E wall rail lo (3/3)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -479.9,
+          "ypos": 60,
+          "zpos": -381.72,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay east wall (walls 19/20/23), same as west wall system."
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail hi (ext 1/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 180,
+          "zpos": -1265.92,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on west garage wall (wall 40), extension north."
+        },
+        {
+          "item_name": "Garage layout — Rubbermaid FastTrack 48in — W wall rail lo (ext 1/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1826,
+          "ypos": 60,
+          "zpos": -1265.92,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on west garage wall (wall 40), extension north."
+        },
+        {
+          "item_name": "Escalade bay — Lnow stadium seat hanging (1/4)",
+          "item_type": 8,
+          "model_url": "procedural:box:33:43.2:9.5:1d4ed8",
+          "xpos": -486.75,
+          "ypos": 150,
+          "zpos": -110,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "LNOW 2-pack stadium seat, folded, hung on Escalade bay east wall rails. Source: lnowfitness.com stadium seat (17x13x3.74 in folded)."
+        },
+        {
+          "item_name": "Escalade bay — Lnow stadium seat hanging (2/4)",
+          "item_type": 8,
+          "model_url": "procedural:box:33:43.2:9.5:1d4ed8",
+          "xpos": -486.75,
+          "ypos": 150,
+          "zpos": -145,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "LNOW 2-pack stadium seat, folded, hung on Escalade bay east wall rails. Source: lnowfitness.com stadium seat (17x13x3.74 in folded)."
+        },
+        {
+          "item_name": "Escalade bay — Lnow stadium seat hanging (3/4)",
+          "item_type": 8,
+          "model_url": "procedural:box:33:43.2:9.5:1d4ed8",
+          "xpos": -486.75,
+          "ypos": 150,
+          "zpos": -180,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "LNOW 2-pack stadium seat, folded, hung on Escalade bay east wall rails. Source: lnowfitness.com stadium seat (17x13x3.74 in folded)."
+        },
+        {
+          "item_name": "Escalade bay — Lnow stadium seat hanging (4/4)",
+          "item_type": 8,
+          "model_url": "procedural:box:33:43.2:9.5:1d4ed8",
+          "xpos": -486.75,
+          "ypos": 150,
+          "zpos": -215,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "LNOW 2-pack stadium seat, folded, hung on Escalade bay east wall rails. Source: lnowfitness.com stadium seat (17x13x3.74 in folded)."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Multi-Use Locker 1 (west)",
+          "item_type": 8,
+          "model_url": "procedural:box:76.20:194.94:45.72:3b3f45",
+          "xpos": -1668.78,
+          "ypos": 97.47,
+          "zpos": -1817.96,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Multi-Use Locker 2 (east)",
+          "item_type": 8,
+          "model_url": "procedural:box:76.20:194.94:45.72:3b3f45",
+          "xpos": -1348.74,
+          "ypos": 97.47,
+          "zpos": -1817.96,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Wall cabinet 1/4",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:45.72:30.48:3b3f45",
+          "xpos": -1600.2,
+          "ypos": 160.02,
+          "zpos": -1825.58,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Wall cabinet 2/4",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:45.72:30.48:3b3f45",
+          "xpos": -1539.24,
+          "ypos": 160.02,
+          "zpos": -1825.58,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Wall cabinet 3/4",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:45.72:30.48:3b3f45",
+          "xpos": -1478.28,
+          "ypos": 160.02,
+          "zpos": -1825.58,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Wall cabinet 4/4",
+          "item_type": 8,
+          "model_url": "procedural:box:60.96:45.72:30.48:3b3f45",
+          "xpos": -1417.32,
+          "ypos": 160.02,
+          "zpos": -1825.58,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Bamboo worktop A (48\")",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:2.54:45.72:c4a77d",
+          "xpos": -1569.72,
+          "ypos": 90.17,
+          "zpos": -1817.96,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Bamboo worktop B (48\")",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:2.54:45.72:c4a77d",
+          "xpos": -1447.8,
+          "ypos": 90.17,
+          "zpos": -1817.96,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Rolling tool cabinet 1/2",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:52.70:73.66:40.64:3b3f45",
+          "xpos": -1601.03,
+          "ypos": 46.99,
+          "zpos": -1820.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Base cabinet 1/2",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:60.96:83.82:40.64:3b3f45",
+          "xpos": -1540.89,
+          "ypos": 46.99,
+          "zpos": -1820.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Base cabinet 2/2",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:60.96:83.82:40.64:3b3f45",
+          "xpos": -1476.63,
+          "ypos": 46.99,
+          "zpos": -1820.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Rolling tool cabinet 2/2",
+          "item_type": 8,
+          "model_url": "procedural:cabinet:52.70:73.66:40.64:3b3f45",
+          "xpos": -1416.49,
+          "ypos": 46.99,
+          "zpos": -1820.5,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "North wall 41 — NewAge 50410 Bold 12pc — Pegboard panel (add-on, not in kit)",
+          "item_type": 8,
+          "model_url": "procedural:box:243.84:45.72:0.60:c9a66b",
+          "xpos": -1508.76,
+          "ypos": 114.3,
+          "zpos": -1840.52,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "NewAge Products Bold Series 12-Piece (SKU 50410), charcoal gray steel with bamboo worktops, centred on north garage wall 41, back to the interior face. Pegboard is an add-on and not part of the kit."
+        },
+        {
+          "item_name": "Escalade bay — SONGMICS 8-tier metal shoe rack (N wall, 48in from NE corner)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:114.05:165.10:30.48:1f2327:2b2f36",
+          "xpos": -655.83,
+          "ypos": 82.55,
+          "zpos": -547.98,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "SONGMICS metal 8-tier shoe rack (44.9 x 12 x 65 in), black. Holds 5 men's pairs per tier (about 40 pairs). Against the Escalade bay north wall (walls 33/63), east edge 48 in from the NE corner."
+        },
+        {
+          "item_name": "Escalade bay — SONGMICS 8-tier metal shoe rack #2 (N wall, west of rack #1)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:114.05:165.10:30.48:1f2327:2b2f36",
+          "xpos": -772.42,
+          "ypos": 82.55,
+          "zpos": -547.98,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "SONGMICS metal 8-tier shoe rack (44.9 x 12 x 65 in), black. Second rack on the Escalade bay north wall (walls 63/33), 1 in west of rack #1. About 40 pairs per rack."
+        },
+        {
+          "item_name": "West wall — Project Source 50in tote rack — Tote rack 1/2 (opens east)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127.00:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1798.94,
+          "ypos": 99.06,
+          "zpos": -1713.82,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Project Source 50 in W x 24 in D x 78 in H black metal wire utility shelving unit (Lowe's 5017393473). Opening faces east. Holds about 10 totes (5 shelves assumed)."
+        },
+        {
+          "item_name": "West wall — Project Source 50in tote rack — Tote rack 2/2 (opens east)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127.00:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -1798.94,
+          "ypos": 99.06,
+          "zpos": -1584.28,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Project Source 50 in W x 24 in D x 78 in H black metal wire utility shelving unit (Lowe's 5017393473). Opening faces east. Holds about 10 totes (5 shelves assumed)."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — N wall rail hi (1/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -892.94,
+          "ypos": 180,
+          "zpos": -560.22,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay north wall (walls 33/63), west of the shoe racks."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — N wall rail lo (1/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -892.94,
+          "ypos": 60,
+          "zpos": -560.22,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay north wall (walls 33/63), west of the shoe racks."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — N wall rail hi (2/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1014.86,
+          "ypos": 180,
+          "zpos": -560.22,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay north wall (walls 33/63), west of the shoe racks."
+        },
+        {
+          "item_name": "Escalade bay — Rubbermaid FastTrack 48in — N wall rail lo (2/2)",
+          "item_type": 8,
+          "model_url": "procedural:box:121.92:3.81:2.54:a8a29e",
+          "xpos": -1014.86,
+          "ypos": 60,
+          "zpos": -560.22,
+          "rotation": 0,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid FastTrack 48in rail on Escalade bay north wall (walls 33/63), west of the shoe racks."
+        },
+        {
+          "item_name": "West wall — Roughneck 14gal totes — Rack 1/2 (10 totes, black bin / yellow lid)",
+          "item_type": 8,
+          "model_url": "procedural:totes:60.66:40.34:31.12:2:5:47.03:0.5:151515:f2c200",
+          "xpos": -1792.94,
+          "ypos": 118.97,
+          "zpos": -1713.82,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid Roughneck 14-gal totes (23-7/8 x 15-7/8 x 12-1/4 in), black bins with yellow lids. 2 per deck x 5 decks = 10 on rack 1; top tier sits on the rack top."
+        },
+        {
+          "item_name": "West wall — Roughneck 14gal totes — Rack 2/2 (10 totes, black bin / yellow lid)",
+          "item_type": 8,
+          "model_url": "procedural:totes:60.66:40.34:31.12:2:5:47.03:0.5:151515:f2c200",
+          "xpos": -1792.94,
+          "ypos": 118.97,
+          "zpos": -1584.28,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid Roughneck 14-gal totes (23-7/8 x 15-7/8 x 12-1/4 in), black bins with yellow lids. 2 per deck x 5 decks = 10 on rack 2; top tier sits on the rack top."
+        },
+        {
+          "item_name": "Escalade bay — Project Source 50in tote rack — SE corner (opens west)",
+          "item_type": 8,
+          "model_url": "procedural:wireshelf:127.00:198.12:60.96:1f2327:c0c4c9",
+          "xpos": -512.98,
+          "ypos": 99.06,
+          "zpos": -18.42,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Project Source 50 in W x 24 in D x 78 in H black metal wire shelving (Lowe's 5017393473). SE corner of Escalade bay, against east wall, flush with south wall. Opening faces west. 5 decks."
+        },
+        {
+          "item_name": "Escalade bay — Roughneck 14gal totes — SE rack (10 totes, black bin / yellow lid)",
+          "item_type": 8,
+          "model_url": "procedural:totes:60.66:40.34:31.12:2:5:47.03:0.5:151515:f2c200",
+          "xpos": -518.98,
+          "ypos": 118.97,
+          "zpos": -18.42,
+          "rotation": 1.5707963267948966,
+          "scale_x": 1,
+          "scale_y": 1,
+          "scale_z": 1,
+          "fixed": false,
+          "resizable": true,
+          "description": "Rubbermaid Roughneck 14-gal totes, black bins / yellow lids, 2 per deck x 5 decks. Slide out west."
         }
       ],
       "areas": [
         {
           "name": "Office",
-          "xCm": 175.26,
-          "yCm": -178.435,
-          "notes": "SE office · wood · cath. ceiling"
+          "xCm": 155,
+          "yCm": -390,
+          "notes": "SE office · wood · cath. ceiling",
+          "rectCm": {
+            "x": 145,
+            "z": -388.5,
+            "width": 380,
+            "depth": 367
+          }
         },
         {
           "name": "Entry",
@@ -8461,19 +9937,19 @@
           "notes": "Kitchen · wood · cooktop west (W58) · south fridge/oven/freezer wall 9'-4½\" · island 9'-10\"×4'-8\" · open north to dining"
         },
         {
-          "name": "Master Bedroom",
-          "xCm": -954.9649999999999,
-          "yCm": -878.205,
+          "name": "Master Closet",
+          "xCm": -760,
+          "yCm": -773.5,
           "rectCm": {
-            "x": -954.9649999999999,
-            "z": -878.205,
-            "width": 462.13,
-            "depth": 430.53
+            "x": -760,
+            "z": -773.5,
+            "width": 464,
+            "depth": 221
           },
-          "notes": "Master bedroom · north of master bath · east of Tremor & Shelly parking · west of pantry/kitchen"
+          "notes": "Master closet · walk-in · east of wall 78 (walk-in opening) · west of wall 58 (pantry) · north of wall 82"
         },
         {
-          "name": "Master Closet",
+          "name": "Master Bedroom",
           "xCm": -950,
           "yCm": -1361,
           "rectCm": {
@@ -8482,7 +9958,7 @@
             "width": 462,
             "depth": 526
           },
-          "notes": "Master closet · carpet · north of master bedroom"
+          "notes": "Master bedroom · carpet · north of master closet · wall 42 on the west side"
         },
         {
           "name": "Hall #1",
@@ -8620,7 +10096,7 @@
           "n": 10,
           "kind": "door",
           "wallN": 28,
-          "name": "Garage OHD 16080 west (2-car)",
+          "name": "Garage door — OHD 16080 west (2-car)",
           "offsetInches": 0,
           "fromTip": "S",
           "widthInches": 192,
@@ -8633,7 +10109,7 @@
           "n": 11,
           "kind": "door",
           "wallN": 33,
-          "name": "Garage OHD 16080 north (2-car · 4-car bay)",
+          "name": "Garage door — OHD 16080 north (2-car · 4-car bay)",
           "offsetInches": 0,
           "fromTip": "E",
           "widthInches": 192,
@@ -8646,7 +10122,7 @@
           "n": 12,
           "kind": "door",
           "wallN": 38,
-          "name": "Garage 3068 west (4-car)",
+          "name": "Garage door — 3068 west (4-car)",
           "offsetInches": 0,
           "fromTip": "S",
           "widthInches": 36,
@@ -8658,7 +10134,7 @@
           "id": "main-n-elev-67x65",
           "n": 13,
           "kind": "door",
-          "wallN": 42,
+          "wallN": 43,
           "name": "North elev window 67×65",
           "offsetInches": 55.5,
           "fromTip": "W",
@@ -8699,7 +10175,7 @@
           "kind": "door",
           "wallN": 52,
           "name": "Master bath door 2668",
-          "offsetInches": 8,
+          "offsetInches": 1,
           "fromTip": "W",
           "widthInches": 30,
           "heightInches": 80,
@@ -8710,7 +10186,7 @@
           "id": "main-pantry-north-2480-pkt",
           "n": 17,
           "kind": "door",
-          "wallN": 63,
+          "wallN": 62,
           "name": "Pantry north pocket door 2480",
           "offsetInches": 0,
           "fromTip": "W",
@@ -8747,7 +10223,7 @@
           "id": "main-coat-closet-3080-2",
           "n": 21,
           "kind": "door",
-          "wallN": 55,
+          "wallN": 54,
           "name": "Coat closet double 3080×2",
           "offsetInches": 0,
           "fromTip": "S",
@@ -8760,7 +10236,7 @@
           "id": "main-shower-door-2868",
           "n": 22,
           "kind": "door",
-          "wallN": 73,
+          "wallN": 70,
           "name": "Alcove north door 2868",
           "offsetInches": 10.47,
           "fromTip": "W",
@@ -8786,7 +10262,7 @@
           "id": "main-walkin-west-opening-3068",
           "n": 24,
           "kind": "door",
-          "wallN": 81,
+          "wallN": 78,
           "name": "Master walk-in closet opening 3068",
           "offsetInches": 18.88,
           "fromTip": "N",
@@ -10761,15 +12237,15 @@
           "rotationDeg": 0
         },
         {
-          "area": "Master Bedroom",
+          "area": "Master Closet",
           "url": "/models/textures/oak-whitewash-wide.png",
           "scale": 160,
           "notes": "White-wash oak · wide plank",
           "rectCm": {
-            "x": -954.96,
-            "z": -884.5,
-            "width": 549.96,
-            "depth": 503.5
+            "x": -760,
+            "z": -773.5,
+            "width": 464,
+            "depth": 221
           }
         },
         {
@@ -10797,15 +12273,15 @@
           }
         },
         {
-          "area": "Master Closet",
+          "area": "Master Bedroom",
           "url": "/models/textures/oak-whitewash-wide.png",
           "scale": 160,
           "notes": "Whitewash oak wide plank · same as rest of main level",
           "rectCm": {
             "x": -950,
-            "z": -1361,
+            "z": -1357.5,
             "width": 462,
-            "depth": 476.5
+            "depth": 519
           }
         },
         {
@@ -12441,7 +13917,7 @@
         {
           "item_name": "Upstairs U-Stairs",
           "item_type": 8,
-          "model_url": "procedural:ustairs:220.34:411.48:101.60:274.32:16:c4783a:flipns",
+          "model_url": "procedural:ustairs:220.34:411.48:101.60:274.32:16:94a3b8:flipns",
           "xpos": 1511.6124200000002,
           "ypos": -137.16,
           "zpos": 768.33984,

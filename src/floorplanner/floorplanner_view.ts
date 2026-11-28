@@ -9,12 +9,18 @@ import type { Floorplanner } from './floorplanner'
 import type { UnderlayConfig } from './underlay'
 import type { AreaLabel } from './area_label'
 import type { ItemFootprint } from './item_footprint'
+import type { GroupBox, ItemWallMeasure } from './item_wall_measure'
 import {
   DEFAULT_LOT_SETBACKS,
   resolveSetbackLines,
   type PropertyBoundsCm,
   type SetbackSpec
 } from './setback'
+
+/** Ruler-tool ink: dimension lines, dot, labels, measured item outline. */
+const MEASURE_BLUE = '#2563eb'
+/** Opacity of non-measured items/labels while an item is being measured. */
+const MEASURE_FADE_ALPHA = 0.18
 
 const footprintMinLabelPx = 8
 const footprintMaxLabelPx = 12
@@ -382,13 +388,325 @@ export class FloorplannerView {
       this.drawWallNumbers()
     }
 
+    this.context.save()
+    if (this.measureFocusActive()) this.context.globalAlpha = MEASURE_FADE_ALPHA
     this.drawAreaLabels()
+    this.context.restore()
+    this.drawItemMeasure()
 
     if (this.blueprintMode) {
       this.drawSetbacks()
       // Live UI uses React floating bar; canvas paint is for screenshots / PDF.
       if (this.paintScaleBarOnCanvas) this.drawScaleBar()
     }
+  }
+
+  /** Ruler tool with an item picked → everything but walls/doors fades. */
+  private measureFocusActive(): boolean {
+    return this.viewmodel.itemMeasureEnabled && this.viewmodel.measuredItems.length > 0
+  }
+
+  /**
+   * Ruler tool: blue dimension lines along the wall from the item's wall-facing
+   * midpoint (dot) to both wall ends, with the item-edge distance underneath.
+   */
+  private drawItemMeasure(): void {
+    const vm = this.viewmodel
+    if (!vm.itemMeasureEnabled || vm.measuredItems.length === 0) return
+    const m = vm.itemMeasure
+    const g = vm.groupBox
+    const ctx = this.context
+    const ppc = vm.pixelsPerCm || 0.5
+
+    if (g) this.drawGroupBox(g, m)
+
+    if (!m) {
+      if (g) return
+      const p = vm.measuredItems[0].position
+      const x = vm.convertX(p.x)
+      const y = vm.convertY(p.z)
+      this.drawMeasureText(x, y, 'Not against a wall', null, 0, 0)
+      return
+    }
+
+    const P = (s: number, n: number) => ({
+      x: vm.convertX(m.ax + m.ux * s + m.nx * n),
+      y: vm.convertY(m.az + m.uz * s + m.nz * n)
+    })
+    // Dimension line runs parallel to the wall THROUGH the item's centroid, so it is
+    // never hidden under the wall. Items/openings hugging the wall are pushed out to
+    // at least 6" (and ~12px) clear of the wall face.
+    const clearCm = Math.max(15.24, 12 / ppc)
+    const lineN = Math.max(m.centN, m.halfT + clearCm)
+    const tickPx = 6
+    const tick = (s: number) => {
+      const a = P(s, lineN)
+      ctx.moveTo(a.x - m.nx * tickPx, a.y - m.nz * tickPx)
+      ctx.lineTo(a.x + m.nx * tickPx, a.y + m.nz * tickPx)
+    }
+
+    ctx.save()
+    ctx.strokeStyle = MEASURE_BLUE
+    ctx.lineWidth = 2
+    ctx.lineCap = 'butt'
+    ctx.beginPath()
+    const l0 = P(m.faceStartS, lineN)
+    const l1 = P(m.faceEndS, lineN)
+    ctx.moveTo(l0.x, l0.y)
+    ctx.lineTo(l1.x, l1.y)
+    tick(m.faceStartS)
+    tick(m.centS)
+    tick(m.faceEndS)
+    ctx.stroke()
+
+    // Extension lines: wall face end → dimension line (thin, dashed).
+    ctx.setLineDash([3, 3])
+    ctx.lineWidth = 1.25
+    ctx.beginPath()
+    for (const s of [m.faceStartS, m.faceEndS]) {
+      const f = P(s, m.halfT)
+      const e = P(s, lineN)
+      ctx.moveTo(f.x, f.y)
+      ctx.lineTo(e.x, e.y)
+    }
+    // Centroid → line (only when the line was pushed off the centroid).
+    const cen = P(m.centS, m.centN)
+    const onLine = P(m.centS, lineN)
+    ctx.moveTo(cen.x, cen.y)
+    ctx.lineTo(onLine.x, onLine.y)
+    ctx.stroke()
+    ctx.setLineDash([])
+
+    // Hollow ring: midpoint of the item side facing the wall.
+    const face = P(m.dotS, m.dotN)
+    ctx.beginPath()
+    ctx.arc(face.x, face.y, 4, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = MEASURE_BLUE
+    ctx.stroke()
+
+    // Filled dot: centroid — the dimension lines project from here.
+    ctx.beginPath()
+    ctx.arc(cen.x, cen.y, 5.5, 0, Math.PI * 2)
+    ctx.fillStyle = MEASURE_BLUE
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = '#ffffff'
+    ctx.stroke()
+    ctx.restore()
+
+    const labelN = lineN + 8 / ppc
+    // Wall-end labels sit at their segment midpoint, pushed far enough from the object
+    // (and its size annotations) that they never pile onto it.
+    const halfAlong = (m.itemMaxS - m.itemMinS) / 2
+    const clear = halfAlong + 92 / ppc
+    const seg = (isStart: boolean, centerCm: number, edgeCm: number) => {
+      const far = isStart ? m.faceStartS : m.faceEndS
+      const sign = isStart ? -1 : 1
+      const mid = (far + m.centS) / 2
+      // Farther than the midpoint only when the segment is long enough to hold the label.
+      const want = m.centS + sign * clear
+      const room = Math.abs(far - m.centS)
+      const at = room > clear + 24 / ppc && Math.abs(want - m.centS) > Math.abs(mid - m.centS) ? want : mid
+      const p = P(at, labelN)
+      this.drawMeasureText(
+        p.x,
+        p.y,
+        Dimensioning.cmToInchLabel(centerCm),
+        `edge ${Dimensioning.cmToInchLabel(edgeCm)}`,
+        m.nx,
+        m.nz
+      )
+    }
+    seg(true, m.startCenterCm, m.startEdgeCm)
+    seg(false, m.endCenterCm, m.endEdgeCm)
+
+    // The item's own size, blue, on the room side past its far edge (never over the item):
+    // width along the wall, and depth out from the wall (not for doors/windows).
+    // (A group shows its total E–W / N–S extent instead — see drawGroupBox.)
+    if (!g) {
+      const off = 14 / ppc
+      const wN = m.itemFarN + off
+      const along = m.itemMaxS - m.itemMinS
+      ctx.save()
+      ctx.strokeStyle = MEASURE_BLUE
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      const w0 = P(m.itemMinS, wN)
+      const w1 = P(m.itemMaxS, wN)
+      ctx.moveTo(w0.x, w0.y)
+      ctx.lineTo(w1.x, w1.y)
+      for (const s of [m.itemMinS, m.itemMaxS]) {
+        const a = P(s, wN)
+        ctx.moveTo(a.x - m.nx * 5, a.y - m.nz * 5)
+        ctx.lineTo(a.x + m.nx * 5, a.y + m.nz * 5)
+      }
+      if (!m.opening) {
+        const dS = m.itemMaxS + off
+        const d0 = P(dS, m.itemNearN)
+        const d1 = P(dS, m.itemFarN)
+        ctx.moveTo(d0.x, d0.y)
+        ctx.lineTo(d1.x, d1.y)
+        for (const n of [m.itemNearN, m.itemFarN]) {
+          const a = P(dS, n)
+          ctx.moveTo(a.x - m.ux * 5, a.y - m.uz * 5)
+          ctx.lineTo(a.x + m.ux * 5, a.y + m.uz * 5)
+        }
+      }
+      ctx.stroke()
+      ctx.restore()
+
+      const wl = P((m.itemMinS + m.itemMaxS) / 2, wN + 4 / ppc)
+      this.drawMeasureText(
+        wl.x,
+        wl.y,
+        Dimensioning.cmToInchLabel(along),
+        null,
+        m.nx,
+        m.nz,
+        MEASURE_BLUE,
+        12
+      )
+      if (!m.opening) {
+        const dl = P(m.itemMaxS + off + 4 / ppc, (m.itemNearN + m.itemFarN) / 2)
+        this.drawMeasureText(
+          dl.x,
+          dl.y,
+          Dimensioning.cmToInchLabel(m.itemFarN - m.itemNearN),
+          null,
+          m.ux,
+          m.uz,
+          MEASURE_BLUE,
+          12
+        )
+      }
+    }
+
+    // The wall's own # badge already names it in 2D; Blueprint hides badges, so tag it there.
+    if (this.blueprintMode || !this.showWallNumbers) {
+      const tag = P((m.faceStartS + m.faceEndS) / 2, 0)
+      this.drawMeasureText(tag.x, tag.y, `Wall ${m.wallBadge}`, null, 0, 0, '#111827', 11)
+    }
+  }
+
+  /**
+   * Two or more items picked: dashed box around all of them, the group centroid, and the
+   * total covered distance east–west and north–south (on the room side when a wall is near).
+   */
+  private drawGroupBox(g: GroupBox, m: ItemWallMeasure | null): void {
+    const vm = this.viewmodel
+    const ctx = this.context
+    const ppc = vm.pixelsPerCm || 0.5
+    const X = (x: number) => vm.convertX(x)
+    const Y = (z: number) => vm.convertY(z)
+    const off = 14 / ppc
+    // Put the extents on the interior side of the nearest wall (south / east by default).
+    const xSide = m && Math.abs(m.nz) > 0.5 ? (m.nz > 0 ? 1 : -1) : 1
+    const zSide = m && Math.abs(m.nx) > 0.5 ? (m.nx > 0 ? 1 : -1) : 1
+    const xLineZ = xSide > 0 ? g.maxZ + off : g.minZ - off
+    const zLineX = zSide > 0 ? g.maxX + off : g.minX - off
+
+    ctx.save()
+    ctx.strokeStyle = MEASURE_BLUE
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([6, 4])
+    ctx.strokeRect(X(g.minX), Y(g.minZ), (g.maxX - g.minX) * ppc, (g.maxZ - g.minZ) * ppc)
+    ctx.setLineDash([])
+    ctx.beginPath()
+    // E–W extent
+    ctx.moveTo(X(g.minX), Y(xLineZ))
+    ctx.lineTo(X(g.maxX), Y(xLineZ))
+    for (const x of [g.minX, g.maxX]) {
+      ctx.moveTo(X(x), Y(xLineZ) - 5)
+      ctx.lineTo(X(x), Y(xLineZ) + 5)
+    }
+    // N–S extent
+    ctx.moveTo(X(zLineX), Y(g.minZ))
+    ctx.lineTo(X(zLineX), Y(g.maxZ))
+    for (const z of [g.minZ, g.maxZ]) {
+      ctx.moveTo(X(zLineX) - 5, Y(z))
+      ctx.lineTo(X(zLineX) + 5, Y(z))
+    }
+    ctx.stroke()
+    // Centroid.
+    ctx.beginPath()
+    ctx.arc(X(g.cx), Y(g.cz), 6.5, 0, Math.PI * 2)
+    ctx.fillStyle = MEASURE_BLUE
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = '#ffffff'
+    ctx.stroke()
+    ctx.restore()
+
+    this.drawMeasureText(
+      X(g.cx),
+      Y(xLineZ + xSide * 4 / ppc),
+      `${Dimensioning.cmToInchLabel(g.widthX)} E–W`,
+      `${g.count} items · centroid`,
+      0,
+      xSide,
+      MEASURE_BLUE,
+      13
+    )
+    this.drawMeasureText(
+      X(zLineX + zSide * 4 / ppc),
+      Y(g.cz),
+      `${Dimensioning.cmToInchLabel(g.depthZ)} N–S`,
+      null,
+      zSide,
+      0,
+      MEASURE_BLUE,
+      13
+    )
+  }
+
+  /** Halo'd text; (nx,nz) is the direction pointing away from the wall (0,0 = centred). */
+  private drawMeasureText(
+    x: number,
+    y: number,
+    line1: string,
+    line2: string | null,
+    nx: number,
+    nz: number,
+    color: string = MEASURE_BLUE,
+    size = 13
+  ): void {
+    const ctx = this.context
+    ctx.save()
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 4
+    const gap = size + 1
+    let align: CanvasTextAlign = 'center'
+    let y1 = y
+    let y2 = y + gap
+    ctx.textBaseline = 'middle'
+    if (Math.abs(nx) > Math.abs(nz)) {
+      // Vertical wall: text sits beside it.
+      align = nx > 0 ? 'left' : 'right'
+      x += nx > 0 ? 4 : -4
+      y1 = line2 ? y - gap / 2 : y
+      y2 = y + gap / 2
+    } else if (nz !== 0) {
+      // Horizontal wall: stack away from the wall.
+      const dir = nz > 0 ? 1 : -1
+      y1 = y + dir * (size / 2 + 2)
+      y2 = y1 + dir * gap
+    }
+    ctx.textAlign = align
+    ctx.font = `bold ${size}px Arial`
+    ctx.fillStyle = color
+    ctx.strokeText(line1, x, y1)
+    ctx.fillText(line1, x, y1)
+    if (line2) {
+      ctx.font = `${size - 2}px Arial`
+      ctx.fillStyle = '#4b6fb8'
+      ctx.strokeText(line2, x, y2)
+      ctx.fillText(line2, x, y2)
+    }
+    ctx.restore()
   }
 
   /** Rotated footprints + clipped center labels for floor items. */
@@ -417,6 +735,10 @@ export class FloorplannerView {
       if (halfW * 2 < 3 && halfD * 2 < 3) continue
 
       this.context.save()
+      // Ruler: fade everything except the measured item (walls/doors stay solid).
+      if (this.measureFocusActive() && !this.viewmodel.measuredItems.some((i) => i === fp.ref)) {
+        this.context.globalAlpha = MEASURE_FADE_ALPHA
+      }
       this.context.translate(cx, cy)
       // Canvas Y-down: negate Three.js Y rotation so local +X/+Z match the plan.
       this.context.rotate(-fp.rotationY)
@@ -431,8 +753,12 @@ export class FloorplannerView {
       this.context.fillStyle = fill
       this.context.fill()
       const picked = fp.ref != null && fp.ref === this.viewmodel.selectedPlanItem
-      this.context.lineWidth = picked ? 3 : this.blueprintMode ? 1.6 : 1.25
-      this.context.strokeStyle = picked ? '#f97316' : stroke
+      const measured =
+        this.viewmodel.itemMeasureEnabled &&
+        fp.ref != null &&
+        this.viewmodel.measuredItems.some((i) => i === fp.ref)
+      this.context.lineWidth = picked || measured ? 3 : this.blueprintMode ? 1.6 : 1.25
+      this.context.strokeStyle = measured ? MEASURE_BLUE : picked ? '#f97316' : stroke
       this.context.stroke()
 
       const label = (fp.label || '').trim()
@@ -669,6 +995,10 @@ export class FloorplannerView {
     } else if (hover) {
       color = theme.wallColorHover
       width = Math.max(thickPx, wallWidthHover)
+    }
+    // Ruler tool: every wall gray, the wall being measured black.
+    if (this.viewmodel.itemMeasureEnabled) {
+      color = this.viewmodel.itemMeasure?.wall === wall ? '#111827' : '#6b7280'
     }
     // Square caps close L/T outer corners (butt caps leave an open 45° notch).
     // Leave gaps where wall-hosted entrances sit so Load latest shows openings in 2D.
@@ -984,6 +1314,7 @@ export class FloorplannerView {
       }
     }
     if (maxW <= 0) return
+    if (this.viewmodel.itemMeasureEnabled) fillColor = '#6b7280'
     const cx = this.viewmodel.convertX(corner.x)
     const cy = this.viewmodel.convertY(corner.y)
     const r = maxW / 2

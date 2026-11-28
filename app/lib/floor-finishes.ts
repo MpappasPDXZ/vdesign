@@ -27,6 +27,26 @@ export function clearFloorFinishOverlays(blueprint3d: Blueprint3d | null | undef
   })
 }
 
+/** Explicit patch (rect or polygon) — drawn as an overlay, never as a room texture. */
+function isPatchFinish(f: FloorFinishSpec): boolean {
+  if (f.polyCm && f.polyCm.length >= 3) return true
+  return !!f.rectCm && f.rectCm.width > 0 && f.rectCm.depth > 0
+}
+
+/** Plan-cm area of a patch, used to sort larger patches first. */
+function patchArea(f: FloorFinishSpec): number {
+  if (f.polyCm && f.polyCm.length >= 3) {
+    let a = 0
+    const p = f.polyCm
+    for (let i = 0; i < p.length; i++) {
+      const j = (i + 1) % p.length
+      a += p[i].x * p[j].z - p[j].x * p[i].z
+    }
+    return Math.abs(a) / 2
+  }
+  return f.rectCm!.width * f.rectCm!.depth
+}
+
 function areaFloorInvisible(area: AreaLabel): boolean {
   return area.area_floor_invisible === true || area.area_floor_invisible === 1
 }
@@ -132,8 +152,7 @@ export function applyFloorFinishes(
       const area = areas.find((a) => a.name.toLowerCase() === finish.area.toLowerCase())
       if (!area || !Number.isFinite(area.xCm) || !Number.isFinite(area.yCm)) continue
       if (areaFloorInvisible(area)) continue
-      const rect = finish.rectCm
-      if (rect && rect.width > 0 && rect.depth > 0) continue
+      if (isPatchFinish(finish)) continue
 
       const room = rooms.find((r) =>
         Utils.pointInPolygon(area.xCm, area.yCm, r.interiorCorners)
@@ -186,24 +205,23 @@ function syncFinishOverlays(
   // deterministic: LARGER rects first, SMALLER last so the specific patch wins.
   // Rank nudges renderOrder + Y so coplanar quads don't depend on array order.
   const rectFinishes = finishes
-    .filter((f) => f.rectCm && f.rectCm.width > 0 && f.rectCm.depth > 0)
+    .filter(isPatchFinish)
     .map((f, idx) => ({ f, idx }))
-    .sort((a, b) => {
-      const aa = a.f.rectCm!.width * a.f.rectCm!.depth
-      const bb = b.f.rectCm!.width * b.f.rectCm!.depth
-      return bb - aa || a.idx - b.idx
-    })
+    .sort((a, b) => patchArea(b.f) - patchArea(a.f) || a.idx - b.idx)
   const rankCount = Math.max(1, rectFinishes.length)
   for (let rank = 0; rank < rectFinishes.length; rank++) {
     const finish = rectFinishes[rank].f
-    const r = finish.rectCm!
+    const poly = finish.polyCm && finish.polyCm.length >= 3 ? finish.polyCm : null
+    const r = finish.rectCm
 
     const tex = loader.load(finish.url)
     tex.wrapS = THREE.RepeatWrapping
     tex.wrapT = THREE.RepeatWrapping
     tex.colorSpace = THREE.SRGBColorSpace
     const scale = finish.scale > 0 ? finish.scale : 120
-    tex.repeat.set(r.width / scale, r.depth / scale)
+    // Polygon UVs are raw plan cm (see geometry below); rect UVs are 0..1 per plane.
+    if (poly) tex.repeat.set(1 / scale, 1 / scale)
+    else tex.repeat.set(r!.width / scale, r!.depth / scale)
     if (finish.rotationDeg != null && Number.isFinite(finish.rotationDeg) && finish.rotationDeg !== 0) {
       tex.center.set(0.5, 0.5)
       tex.rotation = (finish.rotationDeg * Math.PI) / 180
@@ -214,7 +232,14 @@ function syncFinishOverlays(
     tex.minFilter = THREE.LinearMipmapLinearFilter
     tex.magFilter = THREE.LinearFilter
 
-    const geom = new THREE.PlaneGeometry(r.width, r.depth)
+    let geom: THREE.BufferGeometry
+    if (poly) {
+      // Shape y = -z so that rotation.x = -PI/2 lands the outline at plan (x, z).
+      const shape = new THREE.Shape(poly.map((p) => new THREE.Vector2(p.x, -p.z)))
+      geom = new THREE.ShapeGeometry(shape)
+    } else {
+      geom = new THREE.PlaneGeometry(r!.width, r!.depth)
+    }
     // Stronger polygonOffset than room floors (factor -1) so rubber/tile win
     // over turf room meshes when orbiting — room floors were eating overlays.
     const isMat = /mat|clay|plate/i.test(finish.area)
@@ -235,7 +260,10 @@ function syncFinishOverlays(
     mesh.rotation.x = -Math.PI / 2
     // +rank*0.01 cm (<= ~0.2 cm total) keeps smaller patches above larger ones, below mats (0.55).
     const baseY = isMat ? 0.55 : isTurf ? 0.08 : 0.28
-    mesh.position.set(r.x, isMat ? baseY : baseY + rank * 0.01, r.z)
+    const elev = Number.isFinite(finish.elevationCm) ? (finish.elevationCm as number) : 0
+    const y = (isMat ? baseY : baseY + rank * 0.01) + elev
+    if (poly) mesh.position.set(0, y, 0)
+    else mesh.position.set(r!.x, y, r!.z)
     mesh.receiveShadow = true
     mesh.castShadow = false
     mesh.renderOrder = (isMat ? 5 : isTurf ? 2 : 4) + rank / (rankCount + 1)

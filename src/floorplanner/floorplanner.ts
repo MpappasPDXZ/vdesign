@@ -5,6 +5,12 @@ import { FloorplannerView, floorplannerModes } from './floorplanner_view'
 import type { UnderlayConfig } from './underlay'
 import type { AreaLabel } from './area_label'
 import type { ItemFootprint } from './item_footprint'
+import {
+  computeItemWallMeasure,
+  groupBoxOf,
+  type GroupBox,
+  type ItemWallMeasure
+} from './item_wall_measure'
 import type { SetbackSpec } from './setback'
 import { EventEmitter } from '../core/events'
 import type { Item } from '../items/item'
@@ -102,6 +108,107 @@ export class Floorplanner {
 
   /** Floor item highlighted on the plan (drawn by the view). */
   public selectedPlanItem: Item | null = null
+
+  /** Ruler tool in the plan: clicking an item shows its distance to both ends of its wall. */
+  public itemMeasureEnabled = false
+
+  /** Items being measured (Shift/Cmd/Ctrl-click adds more) + wall distances, drawn by the view. */
+  public measuredItems: Item[] = []
+  public itemMeasure: ItemWallMeasure | null = null
+  /** Extent + centroid when two or more items are picked. */
+  public groupBox: GroupBox | null = null
+  /** Host wall when the single picked thing is a door/window. */
+  private measuredHost: Wall | null = null
+
+  /** Turn the plan ruler on/off (off clears the measurement). */
+  public setItemMeasureEnabled(on: boolean): void {
+    if (this.itemMeasureEnabled === on) return
+    this.itemMeasureEnabled = on
+    this.clearMeasure()
+    this.canvasElement.style.cursor = on ? 'crosshair' : ''
+    this.view.draw()
+  }
+
+  private clearMeasure(): void {
+    this.measuredItems = []
+    this.itemMeasure = null
+    this.groupBox = null
+    this.measuredHost = null
+  }
+
+  private static rectOf(item: Item) {
+    return {
+      cx: item.position.x,
+      cz: item.position.z,
+      w: item.getWidth(),
+      d: item.getDepth(),
+      rotY: item.rotation.y
+    }
+  }
+
+  /**
+   * Click at plan point (cm). Plain click: measure that item to both ends of its wall.
+   * Additive (Shift/Cmd/Ctrl) click: toggle the item in a group → group centroid + total
+   * covered E–W / N–S distance.
+   */
+  private measureAt(xCm: number, zCm: number, additive = false): void {
+    const hit = this.planHitTester
+      ? this.planHitTester(xCm, zCm, (9 + 3) * this.cmPerPixel)
+      : null
+    const walls = this.floorplan.getWalls()
+
+    if (additive) {
+      if (hit && hit.kind === 'item') {
+        const base = this.measuredHost ? [] : this.measuredItems.slice()
+        const at = base.indexOf(hit.item)
+        if (at >= 0) base.splice(at, 1)
+        else base.push(hit.item)
+        this.measuredHost = null
+        this.measuredItems = base
+      }
+    } else {
+      this.clearMeasure()
+      if (hit) {
+        this.measuredItems = [hit.item]
+        if (hit.kind === 'entrance') {
+          this.measuredHost = walls.find((w) => (w.items || []).includes(hit.item)) ?? null
+        }
+      }
+    }
+
+    this.itemMeasure = null
+    this.groupBox = null
+    const items = this.measuredItems
+    if (items.length >= 2) {
+      const box = groupBoxOf(items.map((i) => Floorplanner.rectOf(i)))
+      this.groupBox = box
+      if (box) {
+        this.itemMeasure = computeItemWallMeasure(
+          { cx: box.cx, cz: box.cz, w: box.widthX, d: box.depthZ, rotY: 0 },
+          walls
+        )
+      }
+    } else if (items.length === 1) {
+      const item = items[0]
+      if (this.measuredHost) {
+        const center = this.floorplan.getCenter()
+        this.itemMeasure = computeItemWallMeasure(
+          {
+            cx: item.position.x,
+            cz: item.position.z,
+            w: item.getWidth(),
+            d: this.measuredHost.thickness,
+            rotY: item.rotation.y
+          },
+          walls,
+          { hostWall: this.measuredHost, towardX: center.x, towardZ: center.z }
+        )
+      } else {
+        this.itemMeasure = computeItemWallMeasure(Floorplanner.rectOf(item), walls)
+      }
+    }
+    this.view.draw()
+  }
 
   /** Hit-test supplied by Blueprint3d (scene items live outside the floorplan model). */
   private planHitTester:
@@ -236,8 +343,8 @@ export class Floorplanner {
     this.canvasElement.addEventListener('mousemove', (event: MouseEvent) => {
       this.mousemove(event)
     })
-    this.canvasElement.addEventListener('mouseup', () => {
-      this.mouseup()
+    this.canvasElement.addEventListener('mouseup', (event: MouseEvent) => {
+      this.mouseup(event.shiftKey || event.metaKey || event.ctrlKey)
     })
     this.canvasElement.addEventListener('mouseleave', () => {
       this.mouseleave()
@@ -470,7 +577,7 @@ export class Floorplanner {
   }
 
   /** */
-  private mouseup(): void {
+  private mouseup(additive = false): void {
     // Only treat as a canvas click if mousedown started on the canvas.
     // Otherwise dragging/selecting text in the wall edit panel and releasing
     // over the plan closes the inspector.
@@ -479,6 +586,11 @@ export class Floorplanner {
     if (this.dragEdited) {
       this.dragEdited = false
       this.editedCallbacks.fire()
+    }
+
+    if (this.itemMeasureEnabled) {
+      if (canvasClick) this.measureAt(this.mouseX, this.mouseY, additive)
+      return
     }
 
     // drawing — reuse an existing tip when the click is on it so we don't
