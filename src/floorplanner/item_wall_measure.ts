@@ -77,6 +77,51 @@ export function planRectCorners(r: PlanRect): { x: number; z: number }[] {
 }
 
 /**
+ * T-junction: a perpendicular wall runs *through* this wall's end point (the end point lies
+ * inside that wall, not at its ends). The measured face stops at that wall's face nearest
+ * this wall, i.e. trimmed inward by half its thickness, regardless of any short wall stubs
+ * that meet the same corner on the far side. Returns null when no wall runs through.
+ */
+function throughWallTrim(
+  wall: Wall,
+  atStart: boolean,
+  walls: readonly Wall[],
+  side: { ux: number; uz: number }
+): number | null {
+  const ax = wall.getStartX()
+  const az = wall.getStartY()
+  const L = wall.getLength()
+  const px = atStart ? ax : wall.getEndX()
+  const pz = atStart ? az : wall.getEndY()
+  const halfT = wall.thickness / 2
+  const END_TOL = 1
+  for (const nb of walls) {
+    if (nb === wall) continue
+    const nbLen = nb.getLength()
+    if (nbLen < 1) continue
+    const sx = nb.getStartX()
+    const sz = nb.getStartY()
+    const dx = (nb.getEndX() - sx) / nbLen
+    const dz = (nb.getEndY() - sz) / nbLen
+    if (Math.abs(dx * side.ux + dz * side.uz) > 0.3) continue // must be ~perpendicular
+    const t = (px - sx) * dx + (pz - sz) * dz
+    if (t < END_TOL || t > nbLen - END_TOL) continue // end point is a corner, not a through point
+    const perpDist = Math.abs((px - sx) * -dz + (pz - sz) * dx)
+    if (perpDist > (nb.thickness + wall.thickness) / 2 + 1) continue // not touching
+    // where nb's centreline sits along this wall (s from start)
+    const sQ = (sx - ax) * side.ux + (sz - az) * side.uz
+    const nbHalf = nb.thickness / 2
+    if (atStart) {
+      if (Math.abs(sQ) > nbHalf + halfT + 1) continue
+      return sQ + nbHalf
+    }
+    if (Math.abs(sQ - L) > nbHalf + halfT + 1) continue
+    return L - sQ + nbHalf
+  }
+  return null
+}
+
+/**
  * How far a wall's face is trimmed at one end (positive = face starts further in).
  * Perpendicular neighbour on the item side → inside corner (trim by its half thickness);
  * only on the far side → outer corner (face runs past the centreline end); none → 0.
@@ -84,8 +129,11 @@ export function planRectCorners(r: PlanRect): { x: number; z: number }[] {
 function faceTrim(
   wall: Wall,
   atStart: boolean,
-  side: { ux: number; uz: number; nx: number; nz: number }
+  side: { ux: number; uz: number; nx: number; nz: number },
+  walls: readonly Wall[]
 ): number {
+  const through = throughWallTrim(wall, atStart, walls, side)
+  if (through !== null) return through
   const corner = atStart ? wall.getStart() : wall.getEnd()
   const px = corner.getX()
   const pz = corner.getY()
@@ -111,7 +159,8 @@ function measureAgainst(
   rect: PlanRect,
   wall: Wall,
   badge: number,
-  forced: { towardX: number; towardZ: number } | null
+  forced: { towardX: number; towardZ: number } | null,
+  walls: readonly Wall[]
 ): { m: ItemWallMeasure; score: number } | null {
   const ax = wall.getStartX()
   const az = wall.getStartY()
@@ -151,8 +200,8 @@ function measureAgainst(
   const overlap = Math.min(maxS, L) - Math.max(minS, 0)
   if (!forced && overlap < 1) return null
 
-  const trimS = faceTrim(wall, true, { ux, uz, nx, nz })
-  const trimE = faceTrim(wall, false, { ux, uz, nx, nz })
+  const trimS = faceTrim(wall, true, { ux, uz, nx, nz }, walls)
+  const trimE = faceTrim(wall, false, { ux, uz, nx, nz }, walls)
   const faceStartS = trimS
   const faceEndS = L - trimE
 
@@ -231,11 +280,11 @@ export function computeItemWallMeasure(
       towardX: opts.towardX ?? rect.cx,
       towardZ: opts.towardZ ?? rect.cz
     }
-    return measureAgainst(rect, opts.hostWall, i + 1, forced)?.m ?? null
+    return measureAgainst(rect, opts.hostWall, i + 1, forced, walls)?.m ?? null
   }
   let best: { m: ItemWallMeasure; score: number } | null = null
   walls.forEach((wall, i) => {
-    const r = measureAgainst(rect, wall, i + 1, null)
+    const r = measureAgainst(rect, wall, i + 1, null, walls)
     if (r && (!best || r.score < best.score)) best = r
   })
   return (best as { m: ItemWallMeasure } | null)?.m ?? null

@@ -7374,7 +7374,8 @@ function buildSaunaGeometry(
 
   // Floor + roof
   add(woodGeoms, width, wall * 0.6, depth, 0, 0, 0)
-  add(woodGeoms, width + 8, wall * 0.7, depth + 6, 0, height - wall * 0.7, -1) // slight roof overhang
+  // Roof sits exactly on the exterior envelope (Costco DYN-6306-02: 60 × 44 × 75 in), no overhang
+  add(woodGeoms, width, wall * 0.7, depth, 0, height - wall * 0.7, 0)
   // Side walls
   add(woodGeoms, wall, height - wall, depth, -halfW + wall / 2, wall * 0.5, 0)
   add(woodGeoms, wall, height - wall, depth, halfW - wall / 2, wall * 0.5, 0)
@@ -7394,7 +7395,7 @@ function buildSaunaGeometry(
   // Exterior vertical plank ribs (reads as hemlock cabin)
   for (let i = 0; i < 5; i++) {
     const x = -halfW + wall * 2 + (i + 0.5) * ((width - wall * 4) / 5)
-    add(woodGeoms, 1.5, height * 0.9, 1.2, x, wall, -halfD - 0.4)
+    add(woodGeoms, 1.5, height * 0.9, 0.6, x, wall, -halfD + 0.3) // flush with back wall (inside envelope)
   }
 
   // Tempered glass door panel
