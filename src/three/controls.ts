@@ -188,6 +188,22 @@ export class Controls {
     return this.object.position.distanceTo(this.target)
   }
 
+  /** Put the camera at an exact position + orbit target, dropping any pending orbit/pan/zoom input. */
+  public setView(
+    position: [number, number, number],
+    target: [number, number, number]
+  ): void {
+    this.target.set(target[0], target[1], target[2])
+    this.object.position.set(position[0], position[1], position[2])
+    this.object.lookAt(this.target)
+    this.thetaDelta = 0
+    this.phiDelta = 0
+    this.scale = 1
+    this.panVector.set(0, 0, 0)
+    this.needsUpdate = true
+    this.cameraMovedCallbacks.fire()
+  }
+
   /** Set orbit angles (radians) and optional distance; keeps current target. */
   public setSpherical(theta: number, phi: number, radius?: number): void {
     const r = radius ?? this.getDistance()

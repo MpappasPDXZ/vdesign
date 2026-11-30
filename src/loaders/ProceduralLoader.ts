@@ -24,6 +24,10 @@ import * as THREE from 'three'
  * procedural:handshower:BAR_LEN:ARM_LEN:HEXCOLOR — vertical slide bar + hand-shower head projecting +Z
  * procedural:chiller:WIDTH:HEIGHT:DEPTH:HEXCOLOR — compact chiller Pro beside plunge
  * procedural:hose:LENGTH:DIA:AXIS:HEXCOLOR — straight tube segment along AXIS (x|y|z), centered on origin.
+ * procedural:torus:R:TUBE:AXIS:HEXCOLOR — ring (thimble / wire loop); R = centreline radius, ring normal = AXIS (x|y|z), centered on origin.
+ * procedural:turnbuckle:LENGTH:DIA:AXIS:HEXCOLOR — 3/8 in turnbuckle: hex barrel (DIA across flats), lock nuts, rods, jaws; centered on origin.
+ * procedural:saddleclamp:LENGTH:ROPE:AXIS:HEXCOLOR — wire-rope saddle clamp on the live rope (ROPE = rope dia), U-bolts around the dead end.
+ * procedural:saddleclamp:LENGTH:ROPE:AXIS:HEXCOLOR — wire-rope saddle clamp on the live rope (ROPE = rope dia), U-bolts around the dead end.
  *   Chain segments (with a little overlap at the elbows) to route chiller hoses.
  * procedural:pool:WIDTH:HEIGHT:DEPTH:HEXCOLOR — inground pool (coping, water, tile band, steps)
  * procedural:coverbox:WIDTH:HEIGHT:DEPTH:HEXCOLOR — automatic pool-cover housing lid
@@ -98,7 +102,9 @@ import * as THREE from 'three'
  * procedural:homeplate:WIDTH:HEIGHT:DEPTH:HEX — MLB 17″ pentagon (front −Z toward pitcher)
  * procedural:plyowall:FRAME_W:FRAME_H:FRAME_D:HEX — PLYO WALL Elite I-frame; 73×55 pad between uprights
  * procedural:batrack:WIDTH:HEIGHT:DEPTH:HEX — wall-mounted bat rack with bats
- * procedural:cagenet:WIDTH:HEIGHT:DEPTH:HEX[:opacity] — sparse see-through baseball netting
+ * procedural:cagenet:WIDTH:HEIGHT:DEPTH:HEX[:opacity] — sparse see-through baseball netting (vertical panel)
+ * procedural:cagenetflat:WIDTH:THICK:DEPTH:HEX[:opacity] — horizontal square netting, cords flat in XZ (ceiling)
+ * procedural:perfpanel:WIDTH:HEIGHT:DEPTH:HEX — pegboard panel with 1/4 in holes on 1 in centres
  * procedural:cypress:WIDTH:HEIGHT:DEPTH:HEX — Italian-cypress columnar evergreen (trunk + taper)
  * procedural:pine:WIDTH:HEIGHT:DEPTH:HEX — conical landscape pine (broader tiers than cypress)
  * procedural:shrub:WIDTH:HEIGHT:DEPTH:HEX — rounded landscape shrub
@@ -437,6 +443,48 @@ export class ProceduralLoader {
           throw new Error(`Invalid hose dimensions: ${url}`)
         }
         const built = buildHoseGeometry(len, dia, axis, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'torus': {
+        // procedural:torus:R:TUBE:AXIS:HEX — ring with centreline radius R, tube radius TUBE, normal along AXIS (x|y|z)
+        const R = parseFloat(parts[2])
+        const tube = parseFloat(parts[3])
+        const axis = (parts[4] || 'z') as 'x' | 'y' | 'z'
+        hex = (parts[5] ?? '').replace(/^#/, '') || '9ca3af'
+        if ([R, tube].some((n) => Number.isNaN(n) || n <= 0) || !['x', 'y', 'z'].includes(axis)) {
+          throw new Error(`Invalid torus dimensions: ${url}`)
+        }
+        const built = buildTorusGeometry(R, tube, axis, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'saddleclamp': {
+        // procedural:saddleclamp:LEN:ROPE:AXIS:HEX — wire-rope saddle clamp (saddle + 2 U-bolts + nuts), one mesh
+        const len = parseFloat(parts[2])
+        const rope = parseFloat(parts[3])
+        const axis = (parts[4] || 'x') as 'x' | 'y' | 'z'
+        hex = (parts[5] ?? '').replace(/^#/, '') || '6b7280'
+        if ([len, rope].some((n) => Number.isNaN(n) || n <= 0) || !['x', 'z'].includes(axis)) {
+          throw new Error(`Invalid saddleclamp dimensions: ${url}`)
+        }
+        const built = buildSaddleClampGeometry(len, rope, axis, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
+      case 'turnbuckle': {
+        // procedural:turnbuckle:LEN:DIA:AXIS:HEX — hex barrel, lock nuts, threaded rods, jaw ends (one mesh)
+        const len = parseFloat(parts[2])
+        const dia = parseFloat(parts[3])
+        const axis = (parts[4] || 'x') as 'x' | 'y' | 'z'
+        hex = (parts[5] ?? '').replace(/^#/, '') || 'b5bcc6'
+        if ([len, dia].some((n) => Number.isNaN(n) || n <= 0) || !['x', 'y', 'z'].includes(axis)) {
+          throw new Error(`Invalid turnbuckle dimensions: ${url}`)
+        }
+        const built = buildTurnbuckleGeometry(len, dia, axis, hex)
         geometry = built.geometry
         materialsOverride = built.materials
         break
@@ -836,6 +884,20 @@ export class ProceduralLoader {
         materialsOverride = built.materials
         break
       }
+      case 'perfpanel': {
+        // procedural:perfpanel:WIDTH:HEIGHT:DEPTH:HEX — pegboard panel, 1/4 in holes on 1 in centres
+        const width = parseFloat(parts[2])
+        const height = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        if ([width, height, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid perfpanel dimensions: ${url}`)
+        }
+        const built = buildPegPanelGeometry(width, height, depth, hex)
+        geometry = built.geometry
+        materialsOverride = built.materials
+        break
+      }
       case 'cagenet': {
         // procedural:cagenet:WIDTH:HEIGHT:DEPTH:HEX[:opacity]
         // Sparse cord grid — openings are empty air; opacity is cord alpha only.
@@ -849,6 +911,19 @@ export class ProceduralLoader {
           throw new Error(`Invalid cagenet dimensions: ${url}`)
         }
         geometry = buildCageNetGeometry(width, height, depth)
+        break
+      }
+      case 'cagenetflat': {
+        // procedural:cagenetflat:WIDTH:THICK:DEPTH:HEX[:opacity] — horizontal square netting, cords lie flat in XZ
+        const width = parseFloat(parts[2])
+        const thick = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        hex = parts[5].replace(/^#/, '')
+        opacity = parts[6] != null ? parseFloat(parts[6]) : 0.85
+        if ([width, thick, depth].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid cagenetflat dimensions: ${url}`)
+        }
+        geometry = buildCageNetFlatGeometry(width, thick, depth)
         break
       }
       case 'lsofa': {
@@ -1593,6 +1668,36 @@ export class ProceduralLoader {
         }
         break
       }
+      case 'studwall': {
+        // procedural:studwall:LEN:H:SPACING:BLOCKY:HEX
+        // One mesh per wall run: 2x4 bottom plate, double top plate, studs at SPACING o.c.
+        // LEN along local X, wall depth 8.89 along local Z (3.5in), H from y=0 (floor) to top of plates.
+        // BLOCKY > 0 adds flat blocking in every bay at that height (plywood seam). 0 = none.
+        const len = parseFloat(parts[2])
+        const wallH = parseFloat(parts[3])
+        const spacing = parseFloat(parts[4])
+        const blockY = parseFloat(parts[5])
+        hex = parts[6].replace(/^#/, '')
+        if ([len, wallH, spacing].some((n) => Number.isNaN(n) || n <= 0) || Number.isNaN(blockY)) {
+          throw new Error(`Invalid studwall dimensions: ${url}`)
+        }
+        geometry = buildStudWallGeometry(len, wallH, spacing, blockY)
+        break
+      }
+      case 'joistdeck': {
+        // procedural:joistdeck:LEN:SPAN:DEPTH:SPACING:HEX
+        // Joists run along local X (LEN), spaced along local Z across SPAN at SPACING o.c. y=0 bottom.
+        const len = parseFloat(parts[2])
+        const span = parseFloat(parts[3])
+        const depth = parseFloat(parts[4])
+        const spacing = parseFloat(parts[5])
+        hex = parts[6].replace(/^#/, '')
+        if ([len, span, depth, spacing].some((n) => Number.isNaN(n) || n <= 0)) {
+          throw new Error(`Invalid joistdeck dimensions: ${url}`)
+        }
+        geometry = buildJoistDeckGeometry(len, span, depth, spacing)
+        break
+      }
       case 'box':
       default: {
         const width = parseFloat(parts[2])
@@ -1698,6 +1803,81 @@ function buildUStairsGeometry(
 }
 
 /**
+ * Pegboard panel: solid box with 1/4 in holes on 1 in centres.
+ * The holes are a texture (black dots on white, multiplied by the panel colour), so one mesh per panel.
+ * UVs are in world units, so the pattern stays on a 1 in pitch on every face.
+ */
+const PEG_PITCH = 2.54       // cm, 1 in hole pitch
+const PEG_HOLE_R = 0.3175    // cm, radius of a 1/4 in (0.635 cm) hole
+let pegHoleTexture: THREE.CanvasTexture | null = null
+function getPegHoleTexture(): THREE.CanvasTexture {
+  if (pegHoleTexture) return pegHoleTexture
+  const px = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = px
+  canvas.height = px
+  const g = canvas.getContext('2d')!
+  g.fillStyle = '#ffffff'
+  g.fillRect(0, 0, px, px)
+  g.fillStyle = '#000000'
+  g.beginPath()
+  g.arc(px / 2, px / 2, (px * PEG_HOLE_R) / PEG_PITCH, 0, Math.PI * 2)
+  g.fill()
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  pegHoleTexture = tex
+  return tex
+}
+
+function buildPegPanelGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  hex: string,
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const geometry = new THREE.BoxGeometry(width, height, depth)
+  geometry.translate(0, height / 2, 0)
+  const pos = geometry.attributes.position
+  const nrm = geometry.attributes.normal
+  const uv = new Float32Array(pos.count * 2)
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    const y = pos.getY(i)
+    const z = pos.getZ(i)
+    const ax = Math.abs(nrm.getX(i))
+    const ay = Math.abs(nrm.getY(i))
+    const az = Math.abs(nrm.getZ(i))
+    let u: number
+    let v: number
+    if (az >= ax && az >= ay) {
+      u = x
+      v = y
+    } else if (ax >= ay) {
+      u = z
+      v = y
+    } else {
+      u = x
+      v = z
+    }
+    uv[2 * i] = u / PEG_PITCH
+    uv[2 * i + 1] = v / PEG_PITCH
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  geometry.clearGroups()
+  geometry.addGroup(0, geometry.index ? geometry.index.count : pos.count, 0)
+  const material = new THREE.MeshPhongMaterial({
+    color: new THREE.Color(`#${hex}`),
+    map: getPegHoleTexture(),
+    specular: new THREE.Color(0x222222),
+    shininess: 8,
+    side: THREE.DoubleSide,
+  })
+  return { geometry, materials: [material] }
+}
+
+/**
  * Sparse baseball cage netting — thin cords only (very see-through).
  * Thin axis = panel thickness; the other horizontal axis is the run length.
  */
@@ -1738,6 +1918,37 @@ function buildCageNetGeometry(width: number, height: number, depth: number): THR
     addBox(width, f, f, 0, 0, 0)
     addBox(width, f, f, 0, height - f, 0)
   }
+
+  const merged = mergeGeometries(geometries)
+  for (const g of geometries) g.dispose()
+  return merged
+}
+
+/** Horizontal square netting: same 14″ grid as cagenet, cords lying flat in XZ, base at y = 0. */
+function buildCageNetFlatGeometry(width: number, thick: number, depth: number): THREE.BufferGeometry {
+  const geometries: THREE.BufferGeometry[] = []
+  const addBox = (w: number, d: number, x: number, z: number) => {
+    const g = new THREE.BoxGeometry(w, thick, d)
+    g.translate(x, thick / 2, z)
+    geometries.push(g)
+  }
+
+  const cord = 0.25
+  const mesh = 36
+  const f = Math.max(cord * 3, 0.8)
+  // E–W runs (along X) at each z step
+  for (let z = -depth / 2; z <= depth / 2 + 0.01; z += mesh) {
+    addBox(width, cord, 0, z)
+  }
+  // N–S runs (along Z) at each x step
+  for (let x = -width / 2 + mesh * 0.5; x < width / 2 - cord; x += mesh) {
+    addBox(cord, depth, x, 0)
+  }
+  // perimeter rope
+  addBox(width, f, 0, -depth / 2)
+  addBox(width, f, 0, depth / 2)
+  addBox(f, depth, -width / 2, 0)
+  addBox(f, depth, width / 2, 0)
 
   const merged = mergeGeometries(geometries)
   for (const g of geometries) g.dispose()
@@ -7232,6 +7443,117 @@ function buildHoseGeometry(
   }
 }
 
+/**
+ * Saddle clamp for wire rope (turn-back termination), one mesh, centred on the live rope at the origin.
+ * Saddle sits on the live rope; two U-bolts (across the run, at ±1.05 ROPE) wrap the dead end below it and
+ * pass up through the saddle to nuts. ROPE = rope diameter. Long axis = AXIS (x|z), LEN along it.
+ */
+function buildSaddleClampGeometry(
+  len: number,
+  rope: number,
+  axis: 'x' | 'y' | 'z',
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const d = rope
+  const parts: THREE.BufferGeometry[] = []
+  // (u along the run, w across the run, v up) → world
+  const toWorld = (u: number, w: number, v: number): [number, number, number] =>
+    axis === 'x' ? [u, v, w] : [w, v, u]
+  const place = (g: THREE.BufferGeometry, u: number, w: number, v: number) => {
+    const [x, y, z] = toWorld(u, w, v)
+    g.translate(x, y, z)
+    parts.push(g)
+  }
+  // saddle body over the live rope
+  const [bx, by, bz] = axis === 'x' ? [len, 0.84 * d, 2 * d] : [2 * d, 0.84 * d, len]
+  place(new THREE.BoxGeometry(bx, by, bz), 0, 0, 0.62 * d)
+  // two U-bolts: arc below the dead end (centre v = -d), legs up through the saddle, nuts on top
+  const RU = 0.74 * d, TU = 0.14 * d
+  for (const su of [-1, 1]) {
+    const u = su * 1.05 * d
+    const arc = new THREE.TorusGeometry(RU, TU, 8, 20, Math.PI)
+    arc.rotateZ(Math.PI)                          // lower half of the ring
+    if (axis === 'x') arc.rotateY(Math.PI / 2)    // ring plane spans w and v
+    arc.translate(...toWorld(u, 0, -d))
+    parts.push(arc)
+    for (const sw of [-1, 1]) {
+      place(new THREE.CylinderGeometry(TU, TU, 2.05 * d, 8), u, sw * RU, 0.025 * d)
+      place(new THREE.CylinderGeometry(0.42 * d, 0.42 * d, 0.22 * d, 6), u, sw * RU, 1.11 * d)
+    }
+  }
+  const geometry = mergeGeometries(parts)
+  for (const g of parts) g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 30, specular: new THREE.Color(0x444444) })]
+  }
+}
+
+/**
+ * Turnbuckle (3/8 in class), one mesh along AXIS, centred on origin: hex barrel with lock-nut collars,
+ * two threaded rods, and a jaw block at each end. DIA is the hex across-flats width.
+ */
+function buildTurnbuckleGeometry(
+  len: number,
+  dia: number,
+  axis: 'x' | 'y' | 'z',
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const parts: THREE.BufferGeometry[] = []
+  const hexR = dia / Math.sqrt(3)            // circumradius of a hex with this across-flats width
+  const rodR = dia * 0.25                    // threaded rod
+  const barrelLen = len * 0.56
+  const place = (r: number, h: number, segs: number, centre: number) => {
+    const g = new THREE.CylinderGeometry(r, r, h, segs)
+    g.translate(0, centre, 0)
+    parts.push(g)
+  }
+  // hex barrel (flat-to-flat reads as a real turnbuckle body)
+  place(hexR, barrelLen, 6, 0)
+  // threaded rods out of each barrel end
+  const rodLen = (len - barrelLen) / 2
+  place(rodR, rodLen, 10, -barrelLen / 2 - rodLen / 2)
+  place(rodR, rodLen, 10, barrelLen / 2 + rodLen / 2)
+  // lock-nut collars on the rods, next to the barrel
+  for (const sgn of [-1, 1]) {
+    place(hexR * 0.82, dia * 0.22, 6, sgn * (barrelLen / 2 + dia * 0.4))
+    place(rodR * 1.25, dia * 0.12, 10, sgn * (barrelLen / 2 + dia * 0.9))
+  }
+  // jaw block at each end
+  for (const sgn of [-1, 1]) {
+    place(rodR * 1.6, len * 0.07, 10, sgn * (len / 2 - len * 0.035))
+  }
+  // orient along the run: CylinderGeometry is Y-up before rotation
+  for (const g of parts) {
+    if (axis === 'x') g.rotateZ(-Math.PI / 2)
+    if (axis === 'z') g.rotateX(Math.PI / 2)
+  }
+  const geometry = mergeGeometries(parts)
+  for (const g of parts) g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 40, specular: new THREE.Color(0x666666) })]
+  }
+}
+
+/** Ring (torus) with normal along AXIS. TorusGeometry lies in XY (normal +Z) before rotation. */
+function buildTorusGeometry(
+  radius: number,
+  tube: number,
+  axis: 'x' | 'y' | 'z',
+  hex: string
+): { geometry: THREE.BufferGeometry; materials: THREE.Material[] } {
+  const g = new THREE.TorusGeometry(radius, tube, 10, 36)
+  if (axis === 'x') g.rotateY(Math.PI / 2)
+  if (axis === 'y') g.rotateX(Math.PI / 2)
+  const geometry = mergeGeometries([g])
+  g.dispose()
+  return {
+    geometry,
+    materials: [phong(hex, { shininess: 60, specular: new THREE.Color(0x555555) })]
+  }
+}
+
 /** Compact powder-coated chiller with grille, display, and hose stubs. */
 function buildChillerGeometry(
   width: number,
@@ -8432,6 +8754,55 @@ function mergeGeometriesGrouped(
   }
   for (const g of outGroups) out.addGroup(g.start, g.count, g.materialIndex)
   return out
+}
+
+/** 2x4 actual dimensions in cm: 1.5in (3.81) by 3.5in (8.89). */
+const LUMBER_T = 3.81
+const LUMBER_W = 8.89
+
+function buildStudWallGeometry(len: number, wallH: number, spacing: number, blockY: number): THREE.BufferGeometry {
+  const geoms: THREE.BufferGeometry[] = []
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    const g = new THREE.BoxGeometry(w, h, d)
+    g.translate(x, y, z)
+    geoms.push(g)
+  }
+  // bottom plate and double top plate span the full run
+  box(len, LUMBER_T, LUMBER_W, 0, LUMBER_T / 2, 0)
+  box(len, LUMBER_T, LUMBER_W, 0, wallH - 2 * LUMBER_T + LUMBER_T / 2, 0)
+  box(len, LUMBER_T, LUMBER_W, 0, wallH - LUMBER_T / 2, 0)
+  // studs: first at the start face, then every SPACING, plus an end stud at the far face
+  const xs: number[] = []
+  const first = -len / 2 + LUMBER_T / 2
+  const last = len / 2 - LUMBER_T / 2
+  for (let x = first; x <= last + 1e-6; x += spacing) xs.push(x)
+  if (xs.length === 0 || last - xs[xs.length - 1] > 1e-3) xs.push(last)
+  const studBot = LUMBER_T
+  const studTop = wallH - 2 * LUMBER_T
+  for (const x of xs) box(LUMBER_T, studTop - studBot, LUMBER_W, x, (studBot + studTop) / 2, 0)
+  // flat blocking between studs at the plywood seam height
+  if (blockY > 0) {
+    for (let i = 0; i + 1 < xs.length; i++) {
+      const gap = xs[i + 1] - xs[i] - LUMBER_T
+      if (gap > 1e-3) box(gap, LUMBER_T, LUMBER_W, (xs[i] + xs[i + 1]) / 2, blockY, 0)
+    }
+  }
+  return mergeGeometries(geoms)
+}
+
+function buildJoistDeckGeometry(len: number, span: number, depth: number, spacing: number): THREE.BufferGeometry {
+  const geoms: THREE.BufferGeometry[] = []
+  const first = -span / 2 + LUMBER_T / 2
+  const last = span / 2 - LUMBER_T / 2
+  const zs: number[] = []
+  for (let z = first; z <= last + 1e-6; z += spacing) zs.push(z)
+  if (zs.length === 0 || last - zs[zs.length - 1] > 1e-3) zs.push(last)
+  for (const z of zs) {
+    const g = new THREE.BoxGeometry(len, depth, LUMBER_T)
+    g.translate(0, depth / 2, z)
+    geoms.push(g)
+  }
+  return mergeGeometries(geoms)
 }
 
 function mergeGeometries(geoms: THREE.BufferGeometry[]): THREE.BufferGeometry {

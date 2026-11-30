@@ -1,0 +1,62 @@
+[
+  {
+    "item_name": "Cage Mesh — North",
+    "item_type": 8,
+    "model_url": "procedural:box:472.44:363.22:2.00:0a0a0a:0.85",
+    "xpos": 280.42,
+    "ypos": 92.71,
+    "zpos": 21.32,
+    "rotation": 0,
+    "scale_x": 1,
+    "scale_y": 1,
+    "scale_z": 1,
+    "fixed": true,
+    "resizable": false,
+    "description": "Black batting-cage net — north end of 15.5′ cage"
+  },
+  {
+    "item_name": "Cage Mesh — West",
+    "item_type": 8,
+    "model_url": "procedural:box:2.00:363.22:1215.20:0a0a0a:0.85",
+    "xpos": 44.2,
+    "ypos": 92.71,
+    "zpos": 629.92,
+    "rotation": 0,
+    "scale_x": 1,
+    "scale_y": 1,
+    "scale_z": 1,
+    "fixed": true,
+    "resizable": false,
+    "description": "Black batting-cage net — 1.75′ clear west of 12′ hitting mat (15.5′ cage)"
+  },
+  {
+    "item_name": "Cage Mesh — South",
+    "item_type": 8,
+    "model_url": "procedural:box:472.44:363.22:2.00:0a0a0a:0.85",
+    "xpos": 280.42,
+    "ypos": 92.71,
+    "zpos": 1238.52,
+    "rotation": 0,
+    "scale_x": 1,
+    "scale_y": 1,
+    "scale_z": 1,
+    "fixed": true,
+    "resizable": false,
+    "description": "Black batting-cage net — south end of 15.5′ cage"
+  },
+  {
+    "item_name": "Cage Netting — East",
+    "item_type": 8,
+    "model_url": "procedural:cagenet:2.00:363.22:1215.20:1a1a1a:0.9",
+    "xpos": 516.64,
+    "ypos": 92.71,
+    "zpos": 629.92,
+    "rotation": 0,
+    "scale_x": 1,
+    "scale_y": 1,
+    "scale_z": 1,
+    "fixed": true,
+    "resizable": false,
+    "description": "See-through east net — 1.75′ clear east of 12′ mat (15.5′ cage); gap to party wall"
+  }
+]

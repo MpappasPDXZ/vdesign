@@ -72,7 +72,9 @@ export class Blueprint3d {
 
   private collectItemFootprints(): ItemFootprint[] {
     return this.planFootprintItems().map((item) => {
-      const label = item.metadata.itemName || ''
+      // Wall sleeves are drawn on the plan but not labelled.
+      const name = item.metadata.itemName || ''
+      const label = /\bwall sleeve\b/i.test(name) ? '' : name
       return {
         xCm: item.position.x,
         zCm: item.position.z,

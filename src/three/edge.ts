@@ -180,9 +180,28 @@ export class Edge {
       return
     }
 
+    // Interior concrete walls are structural (stair pit, bath void). Close-up views from
+    // inside the cage must still show the walls beside the stairs, so they skip the
+    // close-zoom hide below. A wall with a half-edge on one side only (the stair pit is
+    // not a closed room) would also vanish whenever the camera is on its open side, so
+    // those never hide at all.
+    const concreteInterior = this.wall.wallType === 'concrete' && this.wall.exposure === 'interior'
+    if (this.isOneSidedStructuralWall()) {
+      this.visible = true
+      this.planes.forEach((plane) => {
+        plane.visible = true
+      })
+      this.basePlanes.forEach((plane) => {
+        plane.visible = true
+      })
+      this.updateObjectVisibility()
+      return
+    }
+
     // Close orbit: drop full walls so room interiors (cabinets, fixtures) read.
     // Skip when short-walls mode is on — stubs already clear the view.
     if (
+      !concreteInterior &&
       this.getWallHeightScale() >= 0.99 &&
       this.controls.getDistance() < Edge.CLOSE_ZOOM_HIDE_WALLS_CM
     ) {
@@ -226,6 +245,19 @@ export class Edge {
     })
 
     this.updateObjectVisibility()
+  }
+
+  /**
+   * Interior concrete wall with a half-edge on one side only (e.g. the stair pit beside the
+   * turf stairs is not a closed room). Its other face has no half-edge to draw it, so these
+   * walls use double-sided material and skip the camera-facing hide.
+   */
+  private isOneSidedStructuralWall(): boolean {
+    return (
+      this.wall.wallType === 'concrete' &&
+      this.wall.exposure === 'interior' &&
+      !(this.wall.frontEdge && this.wall.backEdge)
+    )
   }
 
   private updateObjectVisibility(): void {
@@ -289,7 +321,7 @@ export class Edge {
     // Switched to MeshLambertMaterial for proper lighting interaction
     const wallMaterial = new THREE.MeshLambertMaterial({
       color: 0xffffff,
-      side: THREE.FrontSide,
+      side: this.isOneSidedStructuralWall() ? THREE.DoubleSide : THREE.FrontSide,
       map: this.texture,
       // Lower emissive so lap / brick maps stay readable outdoors
       emissive: 0xffffff,

@@ -37,7 +37,7 @@ const gridSpacing = 20 // pixels
 const gridWidth = 1
 
 // wall stroke base sizes (colors come from theme)
-const wallWidth = 5
+const wallMinPx = 3
 const wallWidthHover = 7
 
 const deleteColor = '#ff0000'
@@ -960,12 +960,9 @@ export class FloorplannerView {
     this.drawWallLengthLabel(wall)
   }
 
-  /** Pixel stroke width for a wall body (matches thickness visually). */
+  /** Pixel stroke width for a wall body: true thickness at the current zoom (12″ concrete reads 12″). */
   private wallStrokeWidth(wall: Wall): number {
-    return Math.max(
-      wallWidth,
-      Math.min(14, (wall.thickness / 2.54) * (this.viewmodel.pixelsPerCm || 0.5) * 0.35)
-    )
+    return Math.max(wallMinPx, wall.thickness * (this.viewmodel.pixelsPerCm || 0.5))
   }
 
   /** */
@@ -1000,7 +997,9 @@ export class FloorplannerView {
     if (this.viewmodel.itemMeasureEnabled) {
       color = this.viewmodel.itemMeasure?.wall === wall ? '#111827' : '#6b7280'
     }
-    // Square caps close L/T outer corners (butt caps leave an open 45° notch).
+    // Butt caps: a wall ends exactly at its corner (square caps overshot by half the thickness,
+    // which hid real gaps and pushed thick walls past the perimeter). Shared corners are closed by
+    // drawCornerJunctionFill.
     // Leave gaps where wall-hosted entrances sit so Load latest shows openings in 2D.
     const openings = this.wallEntranceSpans(wall)
     if (openings.length === 0) {
@@ -1011,7 +1010,7 @@ export class FloorplannerView {
         this.viewmodel.convertY(wall.getEndY()),
         width,
         color,
-        'square'
+        'butt'
       )
     } else {
       this.drawWallSegmentsWithGaps(wall, openings, width, color)
@@ -1065,7 +1064,7 @@ export class FloorplannerView {
         this.viewmodel.convertY(sy + (ey - sy) * b),
         width,
         color,
-        'square'
+        'butt'
       )
     }
     for (const span of spans) {
@@ -1317,9 +1316,21 @@ export class FloorplannerView {
     if (this.viewmodel.itemMeasureEnabled) fillColor = '#6b7280'
     const cx = this.viewmodel.convertX(corner.x)
     const cy = this.viewmodel.convertY(corner.y)
-    const r = maxW / 2
+    // Fill only the L-corner overlap: half-width in x comes from the N–S walls, half-height in y from
+    // the E–W walls. A thick N–S wall must not poke past a thinner E–W wall it ends in (and vice versa).
+    let hx = 0
+    let hy = 0
+    for (const wall of walls) {
+      const half = this.wallStrokeWidth(wall) / 2
+      const horizontal = Math.abs(wall.getEndX() - wall.getStartX()) >= Math.abs(wall.getEndY() - wall.getStartY())
+      if (horizontal) hy = Math.max(hy, half)
+      else hx = Math.max(hx, half)
+    }
+    if (hx <= 0 || hy <= 0) {
+      hx = hy = maxW / 2
+    }
     this.context.fillStyle = fillColor
-    this.context.fillRect(cx - r, cy - r, maxW, maxW)
+    this.context.fillRect(cx - hx, cy - hy, hx * 2, hy * 2)
   }
 
   /** */

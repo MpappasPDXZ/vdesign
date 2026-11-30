@@ -52,6 +52,12 @@ export abstract class FloorItem extends Item {
     ) {
       return
     }
+    // Tall structure whose center is above grade but whose bottom sits below the
+    // room floor (e.g. cage framing on the basement slab): keep the authored Y.
+    const bottomY = this.position.y - this.halfSize.y
+    if (this.position_set && this.position.y > 1 && bottomY < -1) {
+      return
+    }
     this.position.y = floorY
   }
 

@@ -10,13 +10,18 @@ import {
   Download,
   Layers,
   X,
-  ArrowDownToLine
+  ArrowDownToLine,
+  Compass,
+  Plus,
+  Crosshair
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-media-query'
 import type { ViewMode } from '@/types/view-mode'
+import { CameraPanel } from './CameraPanel'
+import type { Vec3 } from './perspectives'
 
 interface TopNavBarProps {
   viewMode: ViewMode
@@ -48,6 +53,10 @@ interface TopNavBarProps {
   onCardioEquipmentVisibleChange?: (visible: boolean) => void
   vehiclesVisible?: boolean
   onVehiclesVisibleChange?: (visible: boolean) => void
+  turfFramingVisible?: boolean
+  onTurfFramingVisibleChange?: (visible: boolean) => void
+  turfCeilingVisible?: boolean
+  onTurfCeilingVisibleChange?: (visible: boolean) => void
   /** 3D: walls at 10% height (cabinets stay full) */
   shortWalls?: boolean
   onShortWallsChange?: (on: boolean) => void
@@ -56,6 +65,14 @@ interface TopNavBarProps {
   /** Area names currently hidden (unchecked) */
   hiddenAreas?: string[]
   onHiddenAreasChange?: (hidden: string[]) => void
+  /** 3D: saved camera perspectives (Compass panel). Omit `onPerspectiveGo` to hide the button. */
+  perspectives?: { id: string; label: string }[]
+  onPerspectiveGo?: (id: string) => void
+  onPerspectiveSave?: (label: string) => void
+  onPerspectiveDelete?: (id: string) => void
+  /** 3D: read / set the exact camera pose (Camera panel). Omit either to hide the button. */
+  onCameraGet?: () => { position: Vec3; target: Vec3 } | null
+  onCameraSet?: (position: Vec3, target: Vec3) => void
 }
 
 const VIEW_OPTIONS: { mode: ViewMode; label: string }[] = [
@@ -88,23 +105,44 @@ export function TopNavBar({
   onCardioEquipmentVisibleChange,
   vehiclesVisible = true,
   onVehiclesVisibleChange,
+  turfFramingVisible = true,
+  onTurfFramingVisibleChange,
+  turfCeilingVisible = true,
+  onTurfCeilingVisibleChange,
   shortWalls = false,
   onShortWallsChange,
   areaNames = [],
   hiddenAreas = [],
-  onHiddenAreasChange
+  onHiddenAreasChange,
+  perspectives = [],
+  onPerspectiveGo,
+  onPerspectiveSave,
+  onPerspectiveDelete,
+  onCameraGet,
+  onCameraSet
 }: TopNavBarProps) {
   const isMobile = useIsMobile()
   /** Collapse the Trees/Areas layer card without leaving 3D. */
   const [layersOpen, setLayersOpen] = useState(true)
+  /** Compass panel: closed until the toolbar compass is clicked. */
+  const [perspectivesOpen, setPerspectivesOpen] = useState(false)
+  /** Name typed for a new perspective; null while the save row is closed. */
+  const [perspectiveName, setPerspectiveName] = useState<string | null>(null)
+  /** Camera panel: closed until the toolbar crosshair is clicked. */
+  const [cameraOpen, setCameraOpen] = useState(false)
 
   if (!showViewToggle) return null
 
   const showZoom = !!(onZoomIn || onZoomOut || onFitView)
   const showMeasure = !!onMeasureToggle
   const measureHint =
-    viewMode === '3d' ? 'Measure — click two points' : 'Measure — click an item (Shift-click to add more)'
+    viewMode === '3d'
+      ? 'Measure — click two points'
+      : 'Measure — click an item (Shift-click to add more)'
   const showShortWallsToggle = viewMode === '3d' && typeof onShortWallsChange === 'function'
+  const showPerspectives = viewMode === '3d' && typeof onPerspectiveGo === 'function'
+  const showCamera =
+    viewMode === '3d' && typeof onCameraGet === 'function' && typeof onCameraSet === 'function'
   const showScreenshot = !!onCopyScreenshot
   const showBlueprintPanel =
     viewMode === 'blueprint' && typeof onLandscapingVisibleChange === 'function'
@@ -115,6 +153,8 @@ export function TopNavBar({
       typeof onStrengthEquipmentVisibleChange === 'function' ||
       typeof onCardioEquipmentVisibleChange === 'function' ||
       typeof onVehiclesVisibleChange === 'function' ||
+      typeof onTurfFramingVisibleChange === 'function' ||
+      typeof onTurfCeilingVisibleChange === 'function' ||
       typeof onHiddenAreasChange === 'function')
   const hiddenSet = new Set(hiddenAreas)
   const sortedAreas = [...areaNames].sort((a, b) =>
@@ -132,6 +172,32 @@ export function TopNavBar({
             isMobile ? 'gap-1 px-2 py-1.5' : 'gap-1.5 px-2.5 py-1.5'
           )}
         >
+          {showCamera && (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className={cn(
+                      isMobile ? 'h-7 w-7' : 'h-8 w-8',
+                      cameraOpen && 'bg-background text-foreground shadow-sm'
+                    )}
+                    onClick={() => setCameraOpen((open) => !open)}
+                    aria-pressed={cameraOpen}
+                    aria-label="Camera"
+                  >
+                    <Crosshair className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  Camera — move to any X / Y / Z and direction
+                </TooltipContent>
+              </Tooltip>
+              <div className="mx-0.5 h-5 w-px bg-border/60" aria-hidden />
+            </>
+          )}
           {showZoom && (
             <>
               <Tooltip>
@@ -238,6 +304,33 @@ export function TopNavBar({
                 </Tooltip>
               </>
             )}
+            {showPerspectives && (
+              <>
+                <div className="mx-0.5 h-4 w-px bg-border/60" aria-hidden />
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setPerspectivesOpen((open) => !open)}
+                      aria-pressed={perspectivesOpen}
+                      aria-label="Perspectives"
+                      className={cn(
+                        'rounded-full flex items-center justify-center transition-colors',
+                        isMobile ? 'h-7 w-7' : 'h-8 w-8',
+                        perspectivesOpen
+                          ? 'bg-background text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      <Compass className="h-4 w-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    Perspectives — jump to a saved camera view
+                  </TooltipContent>
+                </Tooltip>
+              </>
+            )}
             {showShortWallsToggle && (
               <>
                 <div className="mx-0.5 h-4 w-px bg-border/60" aria-hidden />
@@ -320,6 +413,105 @@ export function TopNavBar({
             )}
           </div>
         </div>
+        {showCamera && cameraOpen && (
+          <CameraPanel
+            getView={() => onCameraGet?.() ?? null}
+            setView={(position, target) => onCameraSet?.(position, target)}
+            onClose={() => setCameraOpen(false)}
+          />
+        )}
+        {showPerspectives && perspectivesOpen && (
+          <div
+            className="max-h-[25vh] w-max min-w-[14rem] max-w-[18rem] overflow-y-auto rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg backdrop-blur-sm"
+            role="dialog"
+            aria-label="Perspectives"
+            title="Click a view to put the camera exactly there"
+          >
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Perspectives
+              </span>
+              <button
+                type="button"
+                className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                onClick={() => setPerspectivesOpen(false)}
+                aria-label="Hide perspectives"
+                title="Hide panel"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <ul className="flex flex-col gap-0.5">
+              {perspectives.map((p) => (
+                <li key={p.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className="flex-1 truncate rounded px-1.5 py-1 text-left text-xs font-medium text-foreground hover:bg-accent"
+                    onClick={() => onPerspectiveGo?.(p.id)}
+                    title={p.label}
+                  >
+                    {p.label}
+                  </button>
+                  {typeof onPerspectiveDelete === 'function' && (
+                    <button
+                      type="button"
+                      className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      onClick={() => onPerspectiveDelete(p.id)}
+                      aria-label={`Delete ${p.label}`}
+                      title="Delete this perspective"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {typeof onPerspectiveSave === 'function' &&
+              (perspectiveName === null ? (
+                <button
+                  type="button"
+                  className="mt-1.5 flex w-full items-center gap-1.5 rounded border border-border px-2 py-1 text-xs font-medium text-foreground hover:bg-accent"
+                  onClick={() => setPerspectiveName('')}
+                  title="Save the camera exactly where it is now"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Save current view
+                </button>
+              ) : (
+                <form
+                  className="mt-1.5 flex items-center gap-1"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    const name = perspectiveName.trim()
+                    if (!name) return
+                    onPerspectiveSave(name)
+                    setPerspectiveName(null)
+                  }}
+                >
+                  <input
+                    autoFocus
+                    value={perspectiveName}
+                    onChange={(e) => setPerspectiveName(e.target.value)}
+                    onKeyDown={(e) => {
+                      // Typing here must not pan the camera (arrow keys).
+                      e.stopPropagation()
+                      if (e.key === 'Escape') setPerspectiveName(null)
+                    }}
+                    placeholder="Name"
+                    aria-label="Perspective name"
+                    className="h-7 min-w-0 flex-1 rounded border border-border bg-background px-1.5 text-xs text-foreground"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!perspectiveName.trim()}
+                    className="rounded border border-border px-2 py-1 text-xs font-medium text-foreground hover:bg-accent disabled:opacity-40"
+                  >
+                    Save
+                  </button>
+                </form>
+              ))}
+          </div>
+        )}
         {showBlueprintPanel && (
           <div
             className="w-max rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg backdrop-blur-sm"
@@ -359,7 +551,7 @@ export function TopNavBar({
         )}
         {show3dPanel && layersOpen && (
           <div
-            className="w-max max-w-[14rem] rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg backdrop-blur-sm"
+            className="max-h-[25vh] w-max max-w-[14rem] overflow-y-auto rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg backdrop-blur-sm"
             role="dialog"
             aria-label="3D layers"
             title="Turn areas off to declutter — floors, walls, and fixtures in that zone hide"
@@ -448,6 +640,34 @@ export function TopNavBar({
                 Vehicles
               </label>
             )}
+            {typeof onTurfFramingVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Batting cage framing: stud walls with wood sill plates, joists, Rockwool, pegboard, stair header. Lights stay."
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={turfFramingVisible}
+                  onChange={(e) => onTurfFramingVisibleChange(e.target.checked)}
+                />
+                Turf Framing
+              </label>
+            )}
+            {typeof onTurfCeilingVisibleChange === 'function' && (
+              <label
+                className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
+                title="Batting cage ceiling: joists, ceiling Rockwool, ceiling pegboard, and the 4 ft lights."
+              >
+                <input
+                  type="checkbox"
+                  className="h-3.5 w-3.5 accent-zinc-800"
+                  checked={turfCeilingVisible}
+                  onChange={(e) => onTurfCeilingVisibleChange(e.target.checked)}
+                />
+                Turf Ceiling
+              </label>
+            )}
             {typeof onHiddenAreasChange === 'function' && sortedAreas.length > 0 && (
               <div className="mt-2 border-t border-border/60 pt-2">
                 <div className="mb-1 flex items-center justify-between gap-2">
@@ -471,7 +691,7 @@ export function TopNavBar({
                     </button>
                   </span>
                 </div>
-                <div className="flex max-h-48 flex-col gap-1 overflow-y-auto pr-0.5">
+                <div className="flex flex-col gap-1 pr-0.5">
                   {sortedAreas.map((name) => {
                     const on = !hiddenSet.has(name)
                     return (

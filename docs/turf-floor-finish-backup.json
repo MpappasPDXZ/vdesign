@@ -1,0 +1,15 @@
+[
+  {
+    "area": "Turf",
+    "url": "/models/textures/turf-field.png",
+    "scale": 80,
+    "notes": "Turf over entire turf room floor (35\" below gym).",
+    "rectCm": {
+      "x": 340.14,
+      "z": 632.42,
+      "width": 619.32,
+      "depth": 1224.2
+    },
+    "elevationCm": -88.9
+  }
+]

@@ -5,6 +5,15 @@ import { toast } from 'sonner'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { TopNavBar } from './TopNavBar'
+import {
+  loadPerspectives,
+  normalizePerspective,
+  perspectiveFromView,
+  perspectivesKey,
+  storePerspectives,
+  type Perspective,
+  type Vec3
+} from './perspectives'
 import { AppSidebar } from './AppSidebar'
 import { ItemsDrawer } from './ItemsDrawer'
 import { ProjectsView } from './ProjectsView'
@@ -34,10 +43,7 @@ import {
   readRecoverySnapshot,
   writeRecoverySnapshot
 } from '@/services/recovery'
-import {
-  loadLatestProjectFromRepo,
-  saveProjectToRepo
-} from '@/services/plans-repo'
+import { loadLatestProjectFromRepo, saveProjectToRepo } from '@/services/plans-repo'
 import {
   normalizeAreas,
   normalizeSetbacks,
@@ -83,7 +89,10 @@ import type { Room } from '@blueprint3d/model/room'
 import { Blueprint3DModes, type Blueprint3DMode } from '@blueprint3d/config/modes'
 import { RoomType, roomTypeForLevel } from '@blueprint3d/types/room_types'
 import { isPlanView, type ViewMode } from '@/types/view-mode'
-import { copyFramedScreenshotToClipboard, downloadFramedScreenshot } from '@/lib/copy-framed-screenshot'
+import {
+  copyFramedScreenshotToClipboard,
+  downloadFramedScreenshot
+} from '@/lib/copy-framed-screenshot'
 import {
   floorPath,
   parseAppPath,
@@ -204,6 +213,8 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
   const [strengthEquipmentVisible, setStrengthEquipmentVisible] = useState(true)
   const [cardioEquipmentVisible, setCardioEquipmentVisible] = useState(true)
   const [vehiclesVisible, setVehiclesVisible] = useState(true)
+  const [turfFramingVisible, setTurfFramingVisible] = useState(true)
+  const [turfCeilingVisible, setTurfCeilingVisible] = useState(true)
   /** 3D: walls at 10% height (cabinets stay full) */
   const [shortWalls, setShortWalls] = useState(true)
   /** 3D session: area names turned off in the layers panel */
@@ -246,7 +257,11 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
   const blueprintImageObjectUrlRef = useRef<string | null>(null)
   const recoveryOfferedRef = useRef(false)
   const undoStackRef = useRef<
-    Array<{ roomJson: string; wallSchedule: WallScheduleEntry[]; selectedWallNumber: number | null }>
+    Array<{
+      roomJson: string
+      wallSchedule: WallScheduleEntry[]
+      selectedWallNumber: number | null
+    }>
   >([])
   const wallScheduleRef = useRef(wallSchedule)
   wallScheduleRef.current = wallSchedule
@@ -348,11 +363,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
 
     // Room rebuilds wipe mesh state — re-apply loft carpet + open-below holes.
     blueprint3d.model.floorplan.fireOnUpdatedRooms(() => {
-      applyFloorFinishes(
-        blueprint3d,
-        structuredClone(floorFinishesRef.current),
-        areasRef.current
-      )
+      applyFloorFinishes(blueprint3d, structuredClone(floorFinishesRef.current), areasRef.current)
     })
 
     if (onBlueprint3DReady) {
@@ -470,7 +481,9 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       const loadingToasts = loadingToastsRef.current
       if (loadingToasts.length > 0) {
         const { toastId, itemName } = loadingToasts.shift()!
-        toast.success(tItems('loadedSuccess', { name: itemName }), { id: toastId })
+        toast.success(tItems('loadedSuccess', { name: itemName }), {
+          id: toastId
+        })
       }
       // Once all pending loads finish, snapshot so doors/items aren't lost to an earlier empty save.
       // ProceduralLoader is sync → counter returns to 0 after EVERY item; debounce settle.
@@ -548,10 +561,8 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         setActiveLevelId(project.meta.levelId)
       }
       blueprint3d.model.loadSerialized(toSerializedRoom(project))
-      const levelId =
-        home?.activeLevelId || project.meta?.levelId || activeLevelIdRef.current
-      const levelName =
-        home?.levels.find((l) => l.id === levelId)?.name || project.meta?.level
+      const levelId = home?.activeLevelId || project.meta?.levelId || activeLevelIdRef.current
+      const levelName = home?.levels.find((l) => l.id === levelId)?.name || project.meta?.level
       setCurrentBlueprint({
         id,
         name: name || home?.meta.name || project.meta?.name || DEFAULT_HOME_NAME,
@@ -629,8 +640,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
           repoMtimeMsRef.current = repo.mtimeMs
           const urlLevel = matchLevelId(repo.home, route.floor)
           const levelId = urlLevel || repo.home.activeLevelId || repo.home.levels[0]?.id
-          const level =
-            repo.home.levels.find((l) => l.id === levelId) || getActiveLevel(repo.home)
+          const level = repo.home.levels.find((l) => l.id === levelId) || getActiveLevel(repo.home)
           const home: VdesignHome = { ...repo.home, activeLevelId: level.id }
           applyProjectToCanvas(
             levelToProject(level, home.meta),
@@ -659,11 +669,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             recovery.meta.id === DEFAULT_PROJECT_ID ||
             recovery.meta.id === '2713-s-224th-basement')
         ) {
-          applyProjectToCanvas(
-            recovery.project,
-            DEFAULT_PROJECT_ID,
-            recovery.meta?.name
-          )
+          applyProjectToCanvas(recovery.project, DEFAULT_PROJECT_ID, recovery.meta?.name)
           setActiveTab('edit')
           return
         }
@@ -781,11 +787,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
           b.three.updateWindowSize()
           // update() rebuilds room floor meshes — re-apply finishes so rubber/tile
           // overlays are not left under stale turf from a prior level.
-          applyFloorFinishes(
-            b,
-            structuredClone(floorFinishesRef.current),
-            areasRef.current
-          )
+          applyFloorFinishes(b, structuredClone(floorFinishesRef.current), areasRef.current)
           b.three.fitCamera?.() ?? b.three.centerCamera?.()
         }, 50)
       }
@@ -821,6 +823,14 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
   useEffect(() => {
     blueprint3dRef.current?.three?.setVehiclesVisible(vehiclesVisible)
   }, [vehiclesVisible, viewMode])
+
+  useEffect(() => {
+    blueprint3dRef.current?.three?.setTurfFramingVisible(turfFramingVisible)
+  }, [turfFramingVisible, viewMode])
+
+  useEffect(() => {
+    blueprint3dRef.current?.three?.setTurfCeilingVisible(turfCeilingVisible)
+  }, [turfCeilingVisible, viewMode])
 
   useEffect(() => {
     blueprint3dRef.current?.three?.setShortWalls(shortWalls)
@@ -972,13 +982,8 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     }
     const home = homeRef.current
     const levelId =
-      activeLevelIdRef.current ||
-      home?.activeLevelId ||
-      home?.levels?.[0]?.id ||
-      'basement'
-    const levelName =
-      home?.levels.find((l) => l.id === levelId)?.name ||
-      levelId
+      activeLevelIdRef.current || home?.activeLevelId || home?.levels?.[0]?.id || 'basement'
+    const levelName = home?.levels.find((l) => l.id === levelId)?.name || levelId
     const layoutData: VdesignProject = {
       ...room,
       underlay: underlayConfigRef.current ?? undefined,
@@ -989,7 +994,9 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       // Ref = latest schedule (avoid stale closure after Apply patches)
       wallSchedule: structuredClone(wallScheduleRef.current),
       meta: {
-        name: home?.meta.name || stripLevelSuffix(currentBlueprintRef.current?.name || DEFAULT_HOME_NAME),
+        name:
+          home?.meta.name ||
+          stripLevelSuffix(currentBlueprintRef.current?.name || DEFAULT_HOME_NAME),
         address: home?.meta.address,
         level: levelName,
         levelId
@@ -1076,9 +1083,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       b.floorplanner?.setUnderlay({ ...underlayConfigRef.current })
     }
     b.floorplanner?.setAreaLabels(areasRef.current)
-    b.floorplanner?.setSetbacks(
-      setbacksRef.current.length ? setbacksRef.current : null
-    )
+    b.floorplanner?.setSetbacks(setbacksRef.current.length ? setbacksRef.current : null)
     b.floorplanner?.redraw()
     void persistPlanNow()
     toast.success('Undone — plan saved')
@@ -1191,32 +1196,29 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     blueprint3dRef.current?.floorplanner?.setConnectHostWall(host)
   }, [])
 
-  const handleConnectSaved = useCallback(
-    (n: number, connect: WallConnectSave) => {
-      const extendsWord =
-        connect.extends === 'N'
-          ? 'north'
-          : connect.extends === 'E'
-            ? 'east'
-            : connect.extends === 'S'
-              ? 'south'
-              : 'west'
-      setWallSchedule((prev) => {
-        const row = {
-          connectsToWall: connect.connectsToWall,
-          connectsAt: connect.connectsAt,
-          extends: extendsWord
-        }
-        const has = prev.some((e) => e.n === n)
-        const next = !has
-          ? [...prev, { n, role: `Wall ${n}`, ...row }].sort((a, b) => a.n - b.n)
-          : prev.map((e) => (e.n === n ? { ...e, ...row } : e))
-        wallScheduleRef.current = next
-        return next
-      })
-    },
-    []
-  )
+  const handleConnectSaved = useCallback((n: number, connect: WallConnectSave) => {
+    const extendsWord =
+      connect.extends === 'N'
+        ? 'north'
+        : connect.extends === 'E'
+          ? 'east'
+          : connect.extends === 'S'
+            ? 'south'
+            : 'west'
+    setWallSchedule((prev) => {
+      const row = {
+        connectsToWall: connect.connectsToWall,
+        connectsAt: connect.connectsAt,
+        extends: extendsWord
+      }
+      const has = prev.some((e) => e.n === n)
+      const next = !has
+        ? [...prev, { n, role: `Wall ${n}`, ...row }].sort((a, b) => a.n - b.n)
+        : prev.map((e) => (e.n === n ? { ...e, ...row } : e))
+      wallScheduleRef.current = next
+      return next
+    })
+  }, [])
 
   const handleUpdateScheduleMeta = useCallback(
     (n: number, patch: Partial<WallScheduleEntry>) => {
@@ -1238,9 +1240,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       })
       // Carpenter-square lineage (and other meta) must hit IndexedDB without waiting for Apply
       const lineageTouched =
-        'lengthLineage' in patch ||
-        'thicknessLineage' in patch ||
-        'offsetLineage' in patch
+        'lengthLineage' in patch || 'thicknessLineage' in patch || 'offsetLineage' in patch
       if (lineageTouched) {
         requestAnimationFrame(() => {
           void persistPlanNow()
@@ -1275,21 +1275,24 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     }
   }, [])
 
-  const selectWallByIndex = useCallback((index0: number) => {
-    const b = blueprint3dRef.current
-    if (!b) return
-    const walls = b.model.floorplan.getWalls()
-    const wall = walls[index0]
-    if (!wall) return
-    setEditOn(true)
-    setViewMode('2d')
-    setFloorplannerMode('move')
-    b.floorplanner?.setMode(floorplannerModes.MOVE)
-    b.floorplanner?.selectWall(wall)
-    setSelectedWall(wall)
-    setSelectedWallNumber(index0 + 1)
-    b.floorplanner?.redraw()
-  }, [setEditOn])
+  const selectWallByIndex = useCallback(
+    (index0: number) => {
+      const b = blueprint3dRef.current
+      if (!b) return
+      const walls = b.model.floorplan.getWalls()
+      const wall = walls[index0]
+      if (!wall) return
+      setEditOn(true)
+      setViewMode('2d')
+      setFloorplannerMode('move')
+      b.floorplanner?.setMode(floorplannerModes.MOVE)
+      b.floorplanner?.selectWall(wall)
+      setSelectedWall(wall)
+      setSelectedWallNumber(index0 + 1)
+      b.floorplanner?.redraw()
+    },
+    [setEditOn]
+  )
 
   const handleAddExteriorWall = useCallback(() => {
     const b = blueprint3dRef.current
@@ -1310,7 +1313,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         insertWallScheduleEntry(prev, afterN, {
           role: `Exterior #${newN}`,
           name: `basement #${newN} exterior wall`,
-          outerLength: '8\'',
+          outerLength: "8'",
           thickness: '8"',
           wallType: 'concrete',
           exposure: 'exterior',
@@ -1382,7 +1385,9 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     lastSaveOkRef.current = false
     if (currentBlueprint) {
       if (itemsLoadingRef.current > 0) {
-        toast.message(tMain('savePlanWaitItems') || 'Wait for items to finish loading, then Save again')
+        toast.message(
+          tMain('savePlanWaitItems') || 'Wait for items to finish loading, then Save again'
+        )
         return
       }
       const payload = buildSavePayload()
@@ -1396,15 +1401,13 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         setRecoverySavedAt(Date.now())
         const levelId =
           payload.layoutData.meta?.levelId ||
-        activeLevelIdRef.current ||
-        homeRef.current?.activeLevelId ||
-        homeRef.current?.levels?.[0]?.id ||
-        'basement'
+          activeLevelIdRef.current ||
+          homeRef.current?.activeLevelId ||
+          homeRef.current?.levels?.[0]?.id ||
+          'basement'
         const levelName = payload.layoutData.meta?.level
         const saveRoomType = roomTypeForLevel(levelId, levelName)
-        setCurrentBlueprint((prev) =>
-          prev ? { ...prev, roomType: saveRoomType } : prev
-        )
+        setCurrentBlueprint((prev) => (prev ? { ...prev, roomType: saveRoomType } : prev))
         await blueprintStorage.upsert(currentBlueprint.id, {
           name: currentBlueprint.name,
           layoutData: payload.layoutData,
@@ -1446,9 +1449,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             setActiveLevelId(repo.home.activeLevelId)
           }
           const mergeHint =
-            repo.merged && repo.mergeNotes?.length
-              ? ` · merged: ${repo.mergeNotes.join('; ')}`
-              : ''
+            repo.merged && repo.mergeNotes?.length ? ` · merged: ${repo.mergeNotes.join('; ')}` : ''
           lastSaveOkRef.current = true
           toast.success(
             `${tMain('savePlanRepoOk', {
@@ -1465,10 +1466,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             }),
             { id: toastId, duration: 8000 }
           )
-          downloadProjectJson(
-            payload.layoutData,
-            `${currentBlueprint.name}-recovery.json`
-          )
+          downloadProjectJson(payload.layoutData, `${currentBlueprint.name}-recovery.json`)
         }
       } catch (error) {
         console.error('Failed to update floorplan:', error)
@@ -1522,7 +1520,10 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
           })
           if (typeof repo.mtimeMs === 'number') repoMtimeMsRef.current = repo.mtimeMs
           toast.success(
-            tMain('savePlanRepoOk', { path: repo.relativeLatest, walls: repo.walls }),
+            tMain('savePlanRepoOk', {
+              path: repo.relativeLatest,
+              walls: repo.walls
+            }),
             { id: toastId, duration: 7000 }
           )
         } catch (repoErr) {
@@ -1549,16 +1550,13 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     blueprint3dRef.current?.floorplanner?.setAreaFormWalls(walls)
   }, [])
 
-  const toggleAreaFormWall = useCallback(
-    (wall: Wall) => {
-      setAreaFormWalls((prev) => {
-        const next = prev.includes(wall) ? prev.filter((w) => w !== wall) : [...prev, wall]
-        blueprint3dRef.current?.floorplanner?.setAreaFormWalls(next)
-        return next
-      })
-    },
-    []
-  )
+  const toggleAreaFormWall = useCallback((wall: Wall) => {
+    setAreaFormWalls((prev) => {
+      const next = prev.includes(wall) ? prev.filter((w) => w !== wall) : [...prev, wall]
+      blueprint3dRef.current?.floorplanner?.setAreaFormWalls(next)
+      return next
+    })
+  }, [])
   toggleAreaFormWallRef.current = toggleAreaFormWall
 
   const handleAreasApply = useCallback(
@@ -1605,7 +1603,11 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             outerLength: undefined as string | undefined
           }
           if (i >= 0) {
-            next[i] = { ...next[i], wallType: 'fence', thickness: patch.thickness }
+            next[i] = {
+              ...next[i],
+              wallType: 'fence',
+              thickness: patch.thickness
+            }
           } else {
             next.push({ n, wallType: 'fence', thickness: patch.thickness })
           }
@@ -1614,9 +1616,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       })
       blueprint3dRef.current?.floorplanner?.redraw()
       toast.success(
-        nums.length === 1
-          ? `Wall #${nums[0]} → railing`
-          : `${nums.length} walls → railing`
+        nums.length === 1 ? `Wall #${nums[0]} → railing` : `${nums.length} walls → railing`
       )
       persistRecovery()
       void persistPlanNow()
@@ -1723,9 +1723,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
           b.floorplanner?.setUnderlay(null)
         }
         applyAreas(nextAreas)
-        b.floorplanner?.setSetbacks(
-          setbacksRef.current.length ? setbacksRef.current : null
-        )
+        b.floorplanner?.setSetbacks(setbacksRef.current.length ? setbacksRef.current : null)
         // Use snapshot from load start — not a ref that another switch may have mutated.
         applyFloorFinishes(b, finishesForLoad, nextAreas)
       })
@@ -1796,7 +1794,10 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       )
       // Recovery is sync + cheap. Do NOT await IndexedDB upsert on the Reload path —
       // large backyard payloads blocked the UI for tens of seconds after mesh load.
-      writeRecoverySnapshot(project, { name: home.meta.name, id: DEFAULT_PROJECT_ID })
+      writeRecoverySnapshot(project, {
+        name: home.meta.name,
+        id: DEFAULT_PROJECT_ID
+      })
       setRecoverySavedAt(Date.now())
       void blueprintStorage
         .upsert(DEFAULT_PROJECT_ID, {
@@ -1814,16 +1815,21 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
 
   const handleLoadLatestPlan = useCallback(async () => {
     const toastId = toast.loading(tMain('loadLatestPlan'))
-    const profile = { t0: performance.now(), marks: [] as Array<{ name: string; ms: number; detail?: string }> }
+    const profile = {
+      t0: performance.now(),
+      marks: [] as Array<{ name: string; ms: number; detail?: string }>
+    }
     reloadProfileRef.current = profile
     const mark = (name: string, detail?: string) => {
-      profile.marks.push({ name, ms: Math.round(performance.now() - profile.t0), detail })
+      profile.marks.push({
+        name,
+        ms: Math.round(performance.now() - profile.t0),
+        detail
+      })
     }
     try {
       const hint =
-        homeRef.current?.meta.name ||
-        currentBlueprintRef.current?.name ||
-        DEFAULT_HOME_NAME
+        homeRef.current?.meta.name || currentBlueprintRef.current?.name || DEFAULT_HOME_NAME
       const keepLevelId = activeLevelIdRef.current
       mark('reload_click')
       const { home, relativePath, mtimeMs } = await loadLatestProjectFromRepo(hint)
@@ -1835,12 +1841,12 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       const route = readAppRoute()
       const urlLevel =
         route.kind === 'floor'
-          ? home.levels.find(
+          ? (home.levels.find(
               (l) =>
                 l.id === route.floor ||
                 l.id.toLowerCase() === route.floor.toLowerCase() ||
                 l.name.toLowerCase() === route.floor.toLowerCase()
-            )?.id ?? null
+            )?.id ?? null)
           : null
       const levelId =
         urlLevel ||
@@ -1851,7 +1857,11 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       mark('level_resolved', levelId)
       const { project, level } = await applyHomeLevelToCanvas(home, levelId)
       replaceAppUrl(floorPath(home.meta.name || hint, level.id))
-      setAppRoute({ kind: 'floor', slug: home.meta.name || hint, floor: level.id })
+      setAppRoute({
+        kind: 'floor',
+        slug: home.meta.name || hint,
+        floor: level.id
+      })
       mark('apply_returned', `${project.items?.length ?? 0} items queued`)
       const walls = project.floorplan?.walls?.length ?? 0
       toast.success(
@@ -2058,25 +2068,28 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     [buildOverlayList]
   )
 
-  const handleUnderlayChange = useCallback((next: UnderlayConfig) => {
-    underlayConfigRef.current = next
-    setUnderlayState(next)
-    setOverlays((prev) => {
-      const had = prev.some((o) => o.id === 'blueprint')
-      const mapped = prev.map((o) =>
-        o.id === 'blueprint' ? { ...o, opacity: next.opacity, visible: true } : o
-      )
-      return had
-        ? mapped
-        : buildOverlayList({
-            hasBlueprint: true,
-            blueprintOpacity: next.opacity,
-            blueprintVisible: true,
-            hasAreas: areasRef.current.length > 0
-          })
-    })
-    blueprint3dRef.current?.floorplanner?.updateUnderlay(next)
-  }, [buildOverlayList])
+  const handleUnderlayChange = useCallback(
+    (next: UnderlayConfig) => {
+      underlayConfigRef.current = next
+      setUnderlayState(next)
+      setOverlays((prev) => {
+        const had = prev.some((o) => o.id === 'blueprint')
+        const mapped = prev.map((o) =>
+          o.id === 'blueprint' ? { ...o, opacity: next.opacity, visible: true } : o
+        )
+        return had
+          ? mapped
+          : buildOverlayList({
+              hasBlueprint: true,
+              blueprintOpacity: next.opacity,
+              blueprintVisible: true,
+              hasAreas: areasRef.current.length > 0
+            })
+      })
+      blueprint3dRef.current?.floorplanner?.updateUnderlay(next)
+    },
+    [buildOverlayList]
+  )
 
   const handleUnderlayRemove = useCallback(() => {
     if (blueprintImageObjectUrlRef.current) {
@@ -2179,100 +2192,162 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     [viewMode]
   )
 
-  const handleFloorplannerModeChange = useCallback((mode: 'move' | 'draw' | 'delete') => {
-    // Any toolbar mode (also sidebar Add/Remove) = Edit on.
-    setEditOn(true)
-    setFloorplannerMode(mode)
-    // Edit stays in the current view (2D or 3D); Draw/Delete are plan tools.
-    if (mode !== 'move') setViewMode((prev) => (isPlanView(prev) ? prev : '2d'))
-    setActiveTab('edit')
-    if (!blueprint3dRef.current) return
-    const modeMap = {
-      move: floorplannerModes.MOVE,
-      draw: floorplannerModes.DRAW,
-      delete: floorplannerModes.DELETE
-    }
-    blueprint3dRef.current.floorplanner?.setMode(modeMap[mode])
-    if (mode !== 'move') {
-      setSelectedWall(null)
-      setSelectedWallNumber(null)
-      blueprint3dRef.current.floorplanner?.selectWall(null)
-    }
-    if (mode === 'draw') {
-      toast.message(tFloorplanner('escHint'))
-    } else if (mode === 'delete') {
-      toast.message(tFloorplanner('deleteWalls'))
-    }
-  }, [tFloorplanner, setEditOn])
+  const handleFloorplannerModeChange = useCallback(
+    (mode: 'move' | 'draw' | 'delete') => {
+      // Any toolbar mode (also sidebar Add/Remove) = Edit on.
+      setEditOn(true)
+      setFloorplannerMode(mode)
+      // Edit stays in the current view (2D or 3D); Draw/Delete are plan tools.
+      if (mode !== 'move') setViewMode((prev) => (isPlanView(prev) ? prev : '2d'))
+      setActiveTab('edit')
+      if (!blueprint3dRef.current) return
+      const modeMap = {
+        move: floorplannerModes.MOVE,
+        draw: floorplannerModes.DRAW,
+        delete: floorplannerModes.DELETE
+      }
+      blueprint3dRef.current.floorplanner?.setMode(modeMap[mode])
+      if (mode !== 'move') {
+        setSelectedWall(null)
+        setSelectedWallNumber(null)
+        blueprint3dRef.current.floorplanner?.selectWall(null)
+      }
+      if (mode === 'draw') {
+        toast.message(tFloorplanner('escHint'))
+      } else if (mode === 'delete') {
+        toast.message(tFloorplanner('deleteWalls'))
+      }
+    },
+    [tFloorplanner, setEditOn]
+  )
 
   /** Zoom — plan/blueprint uses floorplanner; 3D uses Main helpers. */
-  const withViewZoom = useCallback((dir: 'in' | 'out' | 'fit') => {
-    const bp = blueprint3dRef.current
-    if (!bp) return
+  const withViewZoom = useCallback(
+    (dir: 'in' | 'out' | 'fit') => {
+      const bp = blueprint3dRef.current
+      if (!bp) return
 
-    if (isPlanView(viewMode)) {
-      const fp = bp.floorplanner as
+      if (isPlanView(viewMode)) {
+        const fp = bp.floorplanner as
+          | {
+              zoomIn?: () => void
+              zoomOut?: () => void
+              reset?: () => void
+              resetOrigin?: () => void
+              redraw?: () => void
+            }
+          | null
+          | undefined
+        if (!fp) return
+        if (dir === 'fit') {
+          fp.reset?.()
+          return
+        }
+        if (dir === 'in') fp.zoomIn?.()
+        else fp.zoomOut?.()
+        return
+      }
+
+      const three = bp.three as
         | {
-            zoomIn?: () => void
-            zoomOut?: () => void
-            reset?: () => void
-            resetOrigin?: () => void
-            redraw?: () => void
+            zoomIn?: (n?: number) => void
+            zoomOut?: (n?: number) => void
+            fitCamera?: () => void
+            centerCamera?: () => void
+            camera?: { far: number; updateProjectionMatrix: () => void }
+            controls?: {
+              maxDistance: number
+              dollyIn: (s?: number) => void
+              dollyOut: (s?: number) => void
+              update: () => void
+            }
           }
         | null
         | undefined
-      if (!fp) return
+      if (!three) return
       if (dir === 'fit') {
-        fp.reset?.()
+        three.fitCamera?.() ?? three.centerCamera?.()
         return
       }
-      if (dir === 'in') fp.zoomIn?.()
-      else fp.zoomOut?.()
-      return
-    }
+      if (dir === 'in' && typeof three.zoomIn === 'function') {
+        three.zoomIn()
+        return
+      }
+      if (dir === 'out' && typeof three.zoomOut === 'function') {
+        three.zoomOut()
+        return
+      }
+      const controls = three.controls
+      if (!controls) return
+      controls.maxDistance = Math.max(controls.maxDistance || 0, 100000)
+      if (three.camera) {
+        three.camera.far = Math.max(three.camera.far || 0, controls.maxDistance * 2)
+        three.camera.updateProjectionMatrix()
+      }
+      for (let i = 0; i < 6; i++) {
+        if (dir === 'out') controls.dollyIn()
+        else controls.dollyOut()
+      }
+      controls.update()
+    },
+    [viewMode]
+  )
 
-    const three = bp.three as
-      | {
-          zoomIn?: (n?: number) => void
-          zoomOut?: (n?: number) => void
-          fitCamera?: () => void
-          centerCamera?: () => void
-          camera?: { far: number; updateProjectionMatrix: () => void }
-          controls?: {
-            maxDistance: number
-            dollyIn: (s?: number) => void
-            dollyOut: (s?: number) => void
-            update: () => void
-          }
-        }
-      | null
-      | undefined
-    if (!three) return
-    if (dir === 'fit') {
-      three.fitCamera?.() ?? three.centerCamera?.()
-      return
-    }
-    if (dir === 'in' && typeof three.zoomIn === 'function') {
-      three.zoomIn()
-      return
-    }
-    if (dir === 'out' && typeof three.zoomOut === 'function') {
-      three.zoomOut()
-      return
-    }
-    const controls = three.controls
-    if (!controls) return
-    controls.maxDistance = Math.max(controls.maxDistance || 0, 100000)
-    if (three.camera) {
-      three.camera.far = Math.max(three.camera.far || 0, controls.maxDistance * 2)
-      three.camera.updateProjectionMatrix()
-    }
-    for (let i = 0; i < 6; i++) {
-      if (dir === 'out') controls.dollyIn()
-      else controls.dollyOut()
-    }
-    controls.update()
-  }, [viewMode])
+  /** Compass panel: this level's saved views (seeded once, every entry deletable). */
+  const perspectiveKey =
+    appRoute.kind === 'floor' ? perspectivesKey(appRoute.slug, appRoute.floor) : null
+  const [perspectiveList, setPerspectiveList] = useState<Perspective[]>([])
+  useEffect(() => {
+    setPerspectiveList(perspectiveKey ? loadPerspectives(perspectiveKey) : [])
+  }, [perspectiveKey])
+
+  const goToPerspective = useCallback(
+    (id: string) => {
+      const p = perspectiveList.find((x) => x.id === id)
+      const three = blueprint3dRef.current?.three as
+        { setCameraView?: (position: Vec3, target: Vec3) => void } | null | undefined
+      if (!p || !three?.setCameraView) return
+      const n = normalizePerspective(p)
+      three.setCameraView(n.position, n.target)
+    },
+    [perspectiveList]
+  )
+
+  const saveCurrentPerspective = useCallback(
+    (label: string) => {
+      if (!perspectiveKey) return
+      const three = blueprint3dRef.current?.three as
+        { getCameraView?: () => { position: Vec3; target: Vec3 } } | null | undefined
+      const view = three?.getCameraView?.()
+      if (!view) return
+      const next = [...perspectiveList, perspectiveFromView(label, view)]
+      setPerspectiveList(next)
+      storePerspectives(perspectiveKey, next)
+    },
+    [perspectiveKey, perspectiveList]
+  )
+
+  /** Camera panel: live pose read + exact set (same calls the perspectives use). */
+  const getCameraPose = useCallback(() => {
+    const three = blueprint3dRef.current?.three as
+      { getCameraView?: () => { position: Vec3; target: Vec3 } } | null | undefined
+    return three?.getCameraView?.() ?? null
+  }, [])
+  const setCameraPose = useCallback((position: Vec3, target: Vec3) => {
+    const three = blueprint3dRef.current?.three as
+      { setCameraView?: (position: Vec3, target: Vec3) => void } | null | undefined
+    three?.setCameraView?.(position, target)
+  }, [])
+
+  const deletePerspective = useCallback(
+    (id: string) => {
+      if (!perspectiveKey) return
+      const next = perspectiveList.filter((p) => p.id !== id)
+      setPerspectiveList(next)
+      storePerspectives(perspectiveKey, next)
+    },
+    [perspectiveKey, perspectiveList]
+  )
 
   const getFloorplannerPixelsPerCm = useCallback(() => {
     return blueprint3dRef.current?.floorplanner?.pixelsPerCm
@@ -2283,7 +2358,10 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     const bp = blueprint3dRef.current
     if (!bp) return null
     if (viewMode === '3d') {
-      const three = bp.three as { captureViewportPng?: () => string; dataUrl?: () => string }
+      const three = bp.three as {
+        captureViewportPng?: () => string
+        dataUrl?: () => string
+      }
       return three.captureViewportPng?.() ?? three.dataUrl?.() ?? null
     }
     const fp = bp.floorplanner
@@ -2405,8 +2483,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         }
         item.metadata.entranceKind = kind
         item.metadata.hostWallN = n
-        const nextN =
-          (entrancesRef.current.reduce((m, e) => Math.max(m, e.n || 0), 0) || 0) + 1
+        const nextN = (entrancesRef.current.reduce((m, e) => Math.max(m, e.n || 0), 0) || 0) + 1
         entrancesRef.current = [
           ...entrancesRef.current,
           {
@@ -2419,7 +2496,9 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             sillInches: 0
           }
         ]
-        toast.success(tSidebar('addEntrancePlaced', { n, kind: kindLabel }), { id: toastId })
+        toast.success(tSidebar('addEntrancePlaced', { n, kind: kindLabel }), {
+          id: toastId
+        })
         void persistPlanNow()
       }
       b.model.scene.itemLoadedCallbacks.add(onLoaded)
@@ -2490,7 +2569,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         insertWallScheduleEntry(prev, afterN, {
           role: `Inserted after #${afterN}`,
           name: inserted.name || `basement #${newN} inserted`,
-          outerLength: '8\'',
+          outerLength: "8'",
           thickness:
             inserted.thickness > 0
               ? `${+(inserted.thickness / 2.54).toFixed(2)}"`.replace(/\.00"/, '"')
@@ -2515,14 +2594,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
       console.error(err)
       toast.error(tSidebar('insertWallNeedHost'))
     }
-  }, [
-    selectedWallNumber,
-    pushUndoSnapshot,
-    persistPlanNow,
-    handleUndo,
-    tSidebar,
-    setEditOn
-  ])
+  }, [selectedWallNumber, pushUndoSnapshot, persistPlanNow, handleUndo, tSidebar, setEditOn])
 
   /** Toolbar Edit — turn editing on (idempotent); returns Draw/Delete tool to plain Edit. */
   const handleToolbarEdit = useCallback(() => {
@@ -2553,39 +2625,39 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
     handleViewChange('3d')
   }, [persistPlanNow, tFloorplanner, setEditOn, handleViewChange])
 
-  const handleSelectWallNumber = useCallback((n: number) => {
-    const b = blueprint3dRef.current
-    if (!b) return
-    const walls = b.model.floorplan.getWalls()
-    const wall = walls[n - 1]
-    if (!wall) return
-    setEditOn(true)
-    setViewMode('2d')
-    setFloorplannerMode('move')
-    b.floorplanner?.setMode(floorplannerModes.MOVE)
-    b.floorplanner?.selectWall(wall)
-    setSelectedWall(wall)
-    setSelectedWallNumber(n)
-  }, [setEditOn])
+  const handleSelectWallNumber = useCallback(
+    (n: number) => {
+      const b = blueprint3dRef.current
+      if (!b) return
+      const walls = b.model.floorplan.getWalls()
+      const wall = walls[n - 1]
+      if (!wall) return
+      setEditOn(true)
+      setViewMode('2d')
+      setFloorplannerMode('move')
+      b.floorplanner?.setMode(floorplannerModes.MOVE)
+      b.floorplanner?.selectWall(wall)
+      setSelectedWall(wall)
+      setSelectedWallNumber(n)
+    },
+    [setEditOn]
+  )
 
-  const handleTypedLength = useCallback((lengthCm: number) => {
-    const fp = blueprint3dRef.current?.floorplanner
-    if (!fp) return
-    if (!fp.canCommitDrawLength()) {
-      toast.message(tFloorplanner('typedLengthNeedStart'))
-      return
-    }
-    fp.commitDrawLength(lengthCm)
-  }, [tFloorplanner])
+  const handleTypedLength = useCallback(
+    (lengthCm: number) => {
+      const fp = blueprint3dRef.current?.floorplanner
+      if (!fp) return
+      if (!fp.canCommitDrawLength()) {
+        toast.message(tFloorplanner('typedLengthNeedStart'))
+        return
+      }
+      fp.commitDrawLength(lengthCm)
+    },
+    [tFloorplanner]
+  )
 
   const handleItemSelect = useCallback(
-    (item: {
-      name: string
-      key: string
-      model: string
-      type: string
-      description?: string
-    }) => {
+    (item: { name: string; key: string; model: string; type: string; description?: string }) => {
       if (!blueprint3dRef.current) return
       const translatedName = tItems(item.key)
       const toastId = toast.loading(tItems('loadingItem', { name: translatedName }))
@@ -2722,8 +2794,21 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
                 onCardioEquipmentVisibleChange={setCardioEquipmentVisible}
                 vehiclesVisible={vehiclesVisible}
                 onVehiclesVisibleChange={setVehiclesVisible}
+                turfFramingVisible={turfFramingVisible}
+                onTurfFramingVisibleChange={setTurfFramingVisible}
+                turfCeilingVisible={turfCeilingVisible}
+                onTurfCeilingVisibleChange={setTurfCeilingVisible}
                 shortWalls={shortWalls}
                 onShortWallsChange={setShortWalls}
+                perspectives={perspectiveList.map(({ id, label }) => ({
+                  id,
+                  label
+                }))}
+                onPerspectiveGo={goToPerspective}
+                onPerspectiveSave={saveCurrentPerspective}
+                onPerspectiveDelete={deletePerspective}
+                onCameraGet={getCameraPose}
+                onCameraSet={setCameraPose}
                 areaNames={areas.map((a) => a.name)}
                 hiddenAreas={hiddenAreas}
                 onHiddenAreasChange={setHiddenAreas}
@@ -2781,7 +2866,9 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
         {/* Edit View */}
         <div
           className="absolute inset-0"
-          style={{ display: activeTab === 'edit' || activeTab === 'items' ? 'block' : 'none' }}
+          style={{
+            display: activeTab === 'edit' || activeTab === 'items' ? 'block' : 'none'
+          }}
         >
           <div
             id="viewer"
@@ -2876,7 +2963,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
               wallNumber={selectedWallNumber}
               scheduleEntry={
                 selectedWallNumber != null
-                  ? wallSchedule.find((s) => s.n === selectedWallNumber) ?? null
+                  ? (wallSchedule.find((s) => s.n === selectedWallNumber) ?? null)
                   : null
               }
               walls={(blueprint3dRef.current?.model.floorplan.getWalls() || []).map((w, i) => {
@@ -2931,41 +3018,34 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             />
           )}
 
-          {selectedItem &&
-            isSectionalCouch(selectedItem) &&
-            !textureType &&
-            !isFullscreen && (
-              <SectionalEditor
-                selectedItem={selectedItem}
-                scene={blueprint3dRef.current?.model.scene}
-                onDelete={handleDeleteItem}
-                onClose={() => {
-                  selectedItem.setUnselected()
-                  setSelectedItem(null)
-                }}
-              />
-            )}
+          {selectedItem && isSectionalCouch(selectedItem) && !textureType && !isFullscreen && (
+            <SectionalEditor
+              selectedItem={selectedItem}
+              scene={blueprint3dRef.current?.model.scene}
+              onDelete={handleDeleteItem}
+              onClose={() => {
+                selectedItem.setUnselected()
+                setSelectedItem(null)
+              }}
+            />
+          )}
 
-          {selectedItem &&
-            !isSectionalCouch(selectedItem) &&
-            !textureType &&
-            !isFullscreen && (
-              <ContextMenu
-                selectedItem={selectedItem}
-                onDelete={handleDeleteItem}
-                onResize={handleResizeItem}
-                onFixedChange={handleFixedChange}
-                onMoved={() => {
-                  const three = blueprint3dRef.current?.three as
-                    | { _needsUpdate?: boolean }
-                    | undefined
-                  if (three) three._needsUpdate = true
-                  // 2D footprint follows Move / Angle edits made from the plan.
-                  blueprint3dRef.current?.floorplanner?.redraw()
-                  markEditDirty()
-                }}
-              />
-            )}
+          {selectedItem && !isSectionalCouch(selectedItem) && !textureType && !isFullscreen && (
+            <ContextMenu
+              selectedItem={selectedItem}
+              onDelete={handleDeleteItem}
+              onResize={handleResizeItem}
+              onFixedChange={handleFixedChange}
+              onMoved={() => {
+                const three = blueprint3dRef.current?.three as
+                  { _needsUpdate?: boolean } | undefined
+                if (three) three._needsUpdate = true
+                // 2D footprint follows Move / Angle edits made from the plan.
+                blueprint3dRef.current?.floorplanner?.redraw()
+                markEditDirty()
+              }}
+            />
+          )}
 
           {textureType && !isFullscreen && (
             <div className="absolute right-2 md:right-4 top-16 md:top-20 z-[70] max-h-[calc(100vh-100px)] md:max-h-[calc(100vh-120px)] overflow-y-auto">
@@ -2979,11 +3059,15 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
             </div>
           )}
 
-          {mode === 'generator' && !selectedItem && !textureType && onBedSizeChange && !isFullscreen && (
-            <div className="absolute right-2 md:right-4 top-16 md:top-20 z-[70]">
-              <BedSizeInput onSizeChange={onBedSizeChange} />
-            </div>
-          )}
+          {mode === 'generator' &&
+            !selectedItem &&
+            !textureType &&
+            onBedSizeChange &&
+            !isFullscreen && (
+              <div className="absolute right-2 md:right-4 top-16 md:top-20 z-[70]">
+                <BedSizeInput onSizeChange={onBedSizeChange} />
+              </div>
+            )}
         </div>
       </div>
 
@@ -3038,13 +3122,7 @@ export function Blueprint3DAppBase({ config = {} }: Blueprint3DAppBaseProps) {
 }
 
 /** Inline help dialog opened from the sidebar (no floating FAB). */
-function ControlsHelpForced({
-  viewMode,
-  onClose
-}: {
-  viewMode: ViewMode
-  onClose: () => void
-}) {
+function ControlsHelpForced({ viewMode, onClose }: { viewMode: ViewMode; onClose: () => void }) {
   const plan = isPlanView(viewMode)
   return (
     <div

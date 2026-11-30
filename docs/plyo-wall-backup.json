@@ -1,0 +1,17 @@
+[
+  {
+    "item_name": "PLYO WALL Elite",
+    "item_type": 8,
+    "model_url": "procedural:plyowall:139.70:228.60:160.02:374151",
+    "xpos": 500.27,
+    "ypos": 22.788,
+    "zpos": 980,
+    "rotation": 0,
+    "scale_x": 1,
+    "scale_y": 1,
+    "scale_z": 1,
+    "fixed": false,
+    "resizable": true,
+    "description": "Pro Rebounders PLYO WALL Elite — 73×55 pad between square-tube legs (frame 90×63×55); pad faces west into cage"
+  }
+]

@@ -75,6 +75,10 @@ export class Main {
   private cardioEquipmentVisible = true
   /** Vehicles only (Escalade, F-150, Jeep). Other garage items stay visible. */
   private vehiclesVisible = true
+  /** Batting cage turf framing: stud walls (+ wood sill plates), joists, Rockwool, pegboard, stair header. */
+  private turfFramingVisible = true
+  /** Batting cage ceiling: joists, ceiling Rockwool, ceiling pegboard, lights. */
+  private turfCeilingVisible = true
 
   /** Session: area names currently turned off in the layers panel. */
   private hiddenAreaNames = new Set<string>()
@@ -441,6 +445,26 @@ export class Main {
     this._needsUpdate = true
   }
 
+  /** Current camera pose (world cm) — what a saved perspective stores. */
+  public getCameraView(): { position: [number, number, number]; target: [number, number, number] } {
+    const p = this.camera.position
+    const t = this.controls.target
+    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z] }
+  }
+
+  /**
+   * Jump to a saved perspective: exact camera position + orbit target.
+   * Looking up from below the target needs the polar clamp lifted; the clamp is
+   * restored the next time the view mode changes (see the 2D/3D switch above).
+   */
+  public setCameraView(position: [number, number, number], target: [number, number, number]): void {
+    this.controls.minPolarAngle = 0
+    this.controls.maxPolarAngle = position[1] < target[1] ? Math.PI : Math.PI / 2
+    this.hasFittedToPlan = true
+    this.controls.setView(position, target)
+    this._needsUpdate = true
+  }
+
   // projects the object's center point into x,y screen coords
   // x,y are relative to top left corner of viewer
   public projectVector(vec3: THREE.Vector3, ignoreMargin?: boolean): THREE.Vector2 {
@@ -554,6 +578,26 @@ export class Main {
     return this.vehiclesVisible
   }
 
+  /** Toggle the batting cage turf framing (walls, joists, Rockwool, pegboard) in the 3D scene. */
+  public setTurfFramingVisible(show: boolean): void {
+    this.turfFramingVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getTurfFramingVisible(): boolean {
+    return this.turfFramingVisible
+  }
+
+  /** Toggle the batting cage ceiling (joists, ceiling Rockwool, ceiling pegboard, lights) in the 3D scene. */
+  public setTurfCeilingVisible(show: boolean): void {
+    this.turfCeilingVisible = show
+    this.refreshLayerVisibility()
+  }
+
+  public getTurfCeilingVisible(): boolean {
+    return this.turfCeilingVisible
+  }
+
   /**
    * Short walls (10% height) — layout stubs stay; cabinets/appliances stay full size.
    * Door leaves (pantry pocket, swing, etc.) shrink with the walls.
@@ -659,13 +703,17 @@ export class Main {
       const isStrength = Main.isStrengthEquipmentItemName(itemName)
       const isCardio = Main.isCardioEquipmentItemName(itemName)
       const isVehicle = Main.isVehicleItemName(itemName)
+      const isTurf = Main.isTurfFramingItemName(itemName)
+      const isTurfCeiling = Main.isTurfCeilingItemName(itemName)
       item.visible =
         areaOn &&
         (!isTree || this.treesVisible) &&
         (!isDoor || this.doorsVisible) &&
         (!isStrength || this.strengthEquipmentVisible) &&
         (!isCardio || this.cardioEquipmentVisible) &&
-        (!isVehicle || this.vehiclesVisible)
+        (!isVehicle || this.vehiclesVisible) &&
+        (!isTurf || this.turfFramingVisible) &&
+        (!isTurfCeiling || this.turfCeilingVisible)
     }
 
     // Late-loaded doors pick up short-walls scale
@@ -695,6 +743,16 @@ export class Main {
 
   private static isCardioEquipmentItemName(name: string): boolean {
     return /\b(Peloton Tread|NordicTrack X24)\b/i.test(name)
+  }
+
+  /** "Cage frame — …" items except the ceiling lights (lights are not framing). */
+  private static isTurfFramingItemName(name: string): boolean {
+    return /^Cage frame — (?!Light\b)/.test(name)
+  }
+
+  /** Cage ceiling: E-W joists, ceiling Rockwool bays, ceiling pegboard, and the 4 ft lights. */
+  private static isTurfCeilingItemName(name: string): boolean {
+    return /^Cage frame — (Light\b|E-W ceiling joists|Rockwool 5\.5in — ceiling|Perforated pegboard — ceiling)/.test(name)
   }
 
   /** Full vehicle names only, so "Escalade bay — …" fixtures stay visible. */
